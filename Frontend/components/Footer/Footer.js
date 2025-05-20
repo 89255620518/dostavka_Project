@@ -1,53 +1,192 @@
-import styles from './style.module.css'
-
-import { Container, Typography, Box } from "@mui/material";
-import PhoneIcon from "@mui/icons-material/Phone";
-import EmailIcon from "@mui/icons-material/Email";
 import Link from "next/link";
+import Image from "next/image";
+import styles from "./Footer.module.scss";
 
-export const Footer = () => {
-    return (
-        <Box className={styles.footer}>
-            <div className={styles.logo} />
-            <Box className={styles.box}>
-                <Box className={styles.nav}>
-                    <Link className={styles.link} href='/'>
-                        <a className={styles.link}>Главная</a>
-                    </Link>
-                    <Link className={styles.link} href='/cart'>
-                        <a className={styles.link}>Корзина</a>
-                    </Link>
-                    <Link className={styles.link} href='/menu'><a className={styles.link}>Наше меню</a></Link>
-                    <Link className={styles.link} href='/nabor'><a className={styles.link}>Готовые наборы</a></Link>
-                    <Link className={styles.link} href='/contacts'><a className={styles.link}>Контакты</a></Link>
-                </Box>
-                <Box className={styles.nav}>
-                    <p className={styles.link_title}>Дополнительные услуги:</p>
-                    <Link className={styles.link} href='/'><a href='https://tyteda.ru/' target="_blank" rel="noopener noreferrer" className={styles.link}>Доставка готовой еды</a></Link>
-                    <Link className={styles.link} href='/'><a href='https://shashlandia.ru/' target="_blank" rel="noopener noreferrer" className={styles.link}>Все для пикника</a></Link>
-                    <Link className={styles.link} href='/'><a href='http://vezu-banket.ru/' target="_blank" rel="noopener noreferrer" className={styles.link}>Везу банкет</a></Link>
-                    <Link className={styles.link} href='/'><a href='https://corp-pitanie.tyteda.ru/' target="_blank" rel="noopener noreferrer" className={styles.link}>Корпоротивное питание</a></Link>
-                </Box>
-                <Box className={styles.nav}>
-                    <p className={styles.contact}>
-                        <PhoneIcon className={styles.icon} />
-                        +7 (495) 139-64-44
-                    </p>
-                    <p className={styles.contact}>
-                        <EmailIcon className={styles.icon} />
-                        dostavka@tyteda.ru
-                    </p>
-                    <Link className={styles.link} href='politika-konfidentsialnosti'>
-                        <a className={styles.link}>
-                            Политика конфиденциальности
-                        </a>
-                    </Link>
-                </Box>
-            </Box>
-            <Box sx={{ display: 'grid', alignItems: 'center', justifyContent: 'center', marginTop: '30px' }}>
-                <p style={{ margin: '0', color: 'white', textAlign: 'center' }}>ООО &quot;БКФ&quot; ОГРН: 5177746201221 ИНН: 7720402524 Не является публичной офертой 2022</p>
-                <p style={{ margin: '0', color: 'white', textAlign: 'center' }}>Сделано WETOP digital agency</p>
-            </Box>
-        </Box>
-    )
+// Импорт изображений
+import Logo from "./image/logo.svg";
+import Logo2 from "./image/HorizontalLogos.png";
+import vkIcon from './image/vk.svg';
+import rutube from './image/rutube.svg';
+import telegram from './image/telegram.svg';
+import Mail from "./image/mail.svg";
+import Geol from "./image/bi_geo-alt-fill.svg";
+import icon_time from "./image/icon_time.svg";
+import tel from "./image/tel.svg";
+import img1 from "./image/footer__img1.png";
+import img2 from "./image/footer__img2.png";
+import img3 from "./image/footer__img3.png";
+import img4 from "./image/footer__img4.png";
+import img5 from "./image/footer__img5.png";
+import img6 from "../../public/icons/Logo.svg";
+import img8 from "./image/footer__img8.png";
+import img9 from "./image/footer__img9.png";
+import img10 from "./image/footer__img10.png";
+import dal from "./image/022.png";
+import bill from "./image/033.svg";
+
+function Footer() {
+  return (
+    <footer className={styles.section__footer}>
+      <div className={styles.container}>
+        <div className={styles.footer}>
+          <div className={styles.footer__logos}>
+            <div style={{
+              width: '100%',
+              maxWidth: '450px',
+              height: '50px',
+              position: 'relative'
+            }}>
+              <Image src={img6} alt="logo" fill />
+            </div>
+            <div className={styles.bottom_text}>
+              <Link href="/OplataPrav" className={styles.link}>Правила оплаты</Link>
+              <Link href="/OplataInfo" className={styles.link}>Оплата</Link>
+              <Link href="/ReturnInfo" className={styles.link}>Возврат</Link>
+            </div>
+            <Image src={Logo2} alt="logo" className={styles.footer__logo} width={400} height={50} />
+          </div>
+
+          <div className={styles.footer__info}>
+            <div className={styles.footer__info_item}>
+              <p className={styles.footer__info_item_title}>Контакты</p>
+
+              <p className={styles.footer__info_itemDiv}>
+                <span className={styles.footer__info_item_mode}>
+                  <Image src={icon_time} alt="icon" width={20} height={20} />
+                  Режим работы с 11:00 до 23:00
+                </span>
+              </p>
+
+              <div className={styles.footer__info_item_geo}>
+                <Image src={Geol} alt="svg" width={20} height={20} />
+                <p className={styles.footer__info_item_geo_text}>
+                  г. Москва, ул. Сталеваров, д. 14, корпус 1
+                </p>
+              </div>
+
+              <div className={styles.footer__info_item_contacts}>
+                <div className={styles.footer__info_item_contacts_tel}>
+                  <Image src={tel} alt="svg" width={20} height={20} />
+                  <Link href="tel:+7(968)091-55-53" className={styles.link}>+7 (968) 091-55-53</Link>
+                </div>
+              </div>
+
+              <div className={styles.footer__info_item_mail}>
+                <Image src={Mail} alt="svg" width={20} height={20} />
+                <Link
+                  href="mailto:info@tyteda.ru"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <span className={styles.link}>
+                    info@tyteda.ru
+                  </span>
+                </Link>
+              </div>
+
+              <div className={styles.footer__info_item_mail}>
+                <Link
+                  href="https://yandex.ru/maps/org/tut_yeda/176226062884/reviews/?ll=38.874756%2C55.531232&z=7"
+                  target="_blank"
+                  rel="noreferrer"
+                  className={styles.link}
+                >
+                  <iframe
+                    src="https://yandex.ru/sprav/widget/rating-badge/176226062884?type=rating"
+                    width="150"
+                    height="50"
+                    frameBorder="0"
+                    title="Yandex Rating"
+                  ></iframe>
+                </Link>
+              </div>
+
+              <div className={styles.footer__info_item_mail}>
+                <Link
+                  href="https://vk.com/tyted_a"
+                  target="_blank"
+                  rel="noreferrer"
+                  className={styles.link}
+                >
+                  <Image src={vkIcon} alt="VK" width={30} height={30} />
+                </Link>
+
+                <Link
+                  href="https://tyteda.ru/"
+                  target="_blank"
+                  rel="noreferrer"
+                  className={styles.link}
+                >
+                  <Image src={rutube} alt="Rutube" width={30} height={30} />
+                </Link>
+
+                <Link
+                  href="https://t.me/tytedaa/"
+                  target="_blank"
+                  rel="noreferrer"
+                  className={styles.link}
+                >
+                  <Image src={telegram} alt="Telegram" width={30} height={30} />
+                </Link>
+              </div>
+            </div>
+
+            <div className={styles.footer__info_port}>
+              <p className={styles.footer__info_item_title}>Наши проекты</p>
+
+              <div className={styles.footer__info_port_imgs}>
+                {[
+                  { href: "https://frantsuz-club.ru/", img: img2, alt: "Frantsuz Club" },
+                  { href: "https://шашландия.рф/", img: img1, alt: "Shashlandia" },
+                  { href: "https://reiting.moscow/", img: Logo, alt: "Reiting", className: styles.footer__info_port_imgs_imgW },
+                  { href: "http://frantsuz-shop.ru/", img: bill, alt: "Frantsuz Shop" },
+                  { href: "https://poyuvsegda.ru/", img: img9, alt: "Poyuvsegda" },
+                  { href: "https://comicadze.ru/", img: img5, alt: "Comicadze" },
+                  { href: "https://wetop.ru/", img: img4, alt: "WeTop" },
+                  { href: "https://tyteda.ru/", img: img10, alt: "Pominki", className: styles.footer__info_port_imgs_imgW },
+                  { href: "https://frantsuz.ru/", img: img3, alt: "Frantsuz" },
+                  { href: "https://dali-khinkali.ru/", img: dal, alt: "Dali Khinkali", className: styles.footer__info_port_imgs_imgW },
+                  { href: "https://corp-pitanie.tyteda.ru/", img: img8, alt: "Corp Pitanie", className: styles.footer__info_port_imgs_imgW },
+                ].map((item, index) => (
+                  <Link
+                    href={item.href}
+                    key={index}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={styles.link}
+                  >
+                    <Image
+                      src={item.img}
+                      alt={item.alt}
+                      className={item.className || styles.footer__info_port_imgs_img}
+                      width={100}
+                      height={50}
+                    />
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className={styles.footer__bottom} id="footer">
+        <div className={styles.container}>
+          <div className={styles.bottom}>
+            <p className={styles.bottom_left}>OOO &ldquo;Экостар&ldquo; ИНН: 5041214554 ОГРН: 1235000052330</p>
+
+            <p className={styles.bottom_right}>
+              <Link href="/Konfidi" className={styles.link}>Политика конфиденциальности</Link>
+              <span>Не является публичной офертой</span>
+              <span>© Все права защищены</span>
+            </p>
+
+            <p className={styles.bottom_center}>Сделано WeTop digital agency 2023</p>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
 }
+
+export default Footer;

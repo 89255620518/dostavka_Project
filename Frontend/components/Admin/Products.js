@@ -1,126 +1,213 @@
-import api from "../../api/api";
-import Box from "@mui/material/Box";
-import Select from "@mui/material/Select";
-import Button from "@mui/material/Button";
-import MenuItem from "@mui/material/MenuItem";
 import { useState, useEffect } from "react";
+import {
+  Box,
+  Select,
+  Button,
+  MenuItem,
+  Typography,
+  Divider,
+  CircularProgress
+} from "@mui/material";
+import {
+  ArrowDropDown as ArrowDropDownIcon,
+  ArrowDropUp as ArrowDropUpIcon
+} from "@mui/icons-material";
 import Product from "./Product";
 import ProductAdd from "./ProductAdd";
-import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
-import ArrowDropUpIcon from "@mui/icons-material/ArrowDropUp";
+import appService from "../../api/apiNode";
 
 function Products() {
-  const [dishes, setDishes] = useState(false);
-  const [dishesFilter, setDishesFilter] = useState(false);
-  const [categories, setCategories] = useState(false);
-  const [category, setCategory] = useState("");
-  const [reLoad, setReload] = useState(0);
-  const [addDish, setAddDish] = useState(false);
-  const [filter, setFilter] = useState(false);
+  const [products, setProducts] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [selectedCategory, setSelectedCategory] = useState("");
+  const [reloadTrigger, setReloadTrigger] = useState(0);
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [showFilter, setShowFilter] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
-    async function fetchData() {
+    const fetchData = async () => {
       try {
-        const res = await api("/dishes", {
-          method: "GET",
-        });
-        setDishesFilter(res.data);
-        setDishes(res.data);
-      } catch (error) {
-        alert(error);
-      }
-      try {
-        const res = await api("/categories", {
-          method: "GET",
-        });
-        setCategories(res.data);
-      } catch (error) {
-        alert(error);
-      }
-    }
-    fetchData();
-  }, [reLoad]);
+        setLoading(true);
 
-  const handleCategory = (event) => {
-    const id = event.target.value;
-    const res = dishes.filter((e) => {
-      return e.category.id === id;
-    });
-    setDishesFilter(res);
-    setCategory(id);
+        const [productsResponse, categoriesResponse] = await Promise.all([
+          appService.getProducts(),
+          appService.getCategories()
+        ]);
+
+        setProducts(productsResponse.products || []);
+        setCategories(categoriesResponse.categories || []);
+        setError(null);
+      } catch (err) {
+        console.error("Ошибка загрузки данных:", err);
+        setError(err.message || "Произошла ошибка при загрузке данных");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, [reloadTrigger]);
+
+  // Группируем товары по категориям
+  const groupedProducts = products.reduce((acc, product) => {
+    const categoryId = product.category?.id || 'Без категории';
+    if (!acc[categoryId]) {
+      acc[categoryId] = {
+        category: product.category || { name: 'Без категории' },
+        products: []
+      };
+    }
+    acc[categoryId].products.push(product);
+    return acc;
+  }, {});
+
+  // Фильтрация по выбранной категории
+  const filteredGroups = selectedCategory
+    ? { [selectedCategory]: groupedProducts[selectedCategory] }
+    : groupedProducts;
+
+  const handleCategoryFilter = (event) => {
+    setSelectedCategory(event.target.value);
   };
 
-  if (!dishes || !categories) return <>Loading</>;
-  if (!dishesFilter) {
-    setDishesFilter(dishes);
-    return <>Loading</>;
-  }
+  const resetFilter = () => {
+    setSelectedCategory("");
+  };
+
+  if (loading) return (
+    <Box sx={{ display: 'flex', justifyContent: 'center', p: 3 }}>
+      <CircularProgress />
+    </Box>
+  );
+
+  if (error) return (
+    <Box sx={{ p: 3, color: 'error.main' }}>
+      <Typography>{error}</Typography>
+    </Box>
+  );
 
   return (
-    <>
-      <Box sx={{ display: "flex", alignItems: "center", m: 3 }}>
+    <Box sx={{ p: 3 }}>
+      {/* Панель управления */}
+      <Box sx={{
+        display: "flex",
+        alignItems: "center",
+        mb: 3,
+        gap: 2,
+        flexWrap: 'wrap'
+      }}>
         <Button
-          endIcon={addDish ? <ArrowDropUpIcon /> : <ArrowDropDownIcon />}
-          variant="text"
+          endIcon={showAddForm ? <ArrowDropUpIcon /> : <ArrowDropDownIcon />}
+          variant="outlined"
           onClick={() => {
-            setAddDish(!addDish);
-            setFilter(false);
+            setShowAddForm(!showAddForm);
+            setShowFilter(false);
           }}
         >
           Добавить товар
         </Button>
+
         <Button
-          endIcon={filter ? <ArrowDropUpIcon /> : <ArrowDropDownIcon />}
-          variant="text"
+          endIcon={showFilter ? <ArrowDropUpIcon /> : <ArrowDropDownIcon />}
+          variant="outlined"
           onClick={() => {
-            setFilter(!filter);
-            setAddDish(false);
+            setShowFilter(!showFilter);
+            setShowAddForm(false);
           }}
         >
-          Фильтр
+          Фильтр по категории
         </Button>
-      </Box>
-      {filter ? (
-        <Box sx={{ m: 3 }}>
-          <Select
-            onChange={handleCategory}
-            sx={{ width: "200px" }}
-            id="dishCategory"
-            value={category}
-          >
-            {categories.map((category) => {
-              return (
+
+        {showFilter && (
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+            <Select
+              onChange={handleCategoryFilter}
+              sx={{ minWidth: 200 }}
+              value={selectedCategory}
+              displayEmpty
+            >
+              <MenuItem value="">
+                <em>Все категории</em>
+              </MenuItem>
+              {categories.map((category) => (
                 <MenuItem key={category.id} value={category.id}>
                   {category.name}
                 </MenuItem>
-              );
-            })}
-          </Select>
-          <Button onClick={() => setReload(reLoad + 1)}>Очистить фильтр</Button>
-        </Box>
-      ) : (
-        false
-      )}
-      {addDish ? (
+              ))}
+            </Select>
+
+            {selectedCategory && (
+              <Button
+                onClick={resetFilter}
+                variant="outlined"
+              >
+                Сбросить
+              </Button>
+            )}
+          </Box>
+        )}
+      </Box>
+
+      {/* Форма добавления товара */}
+      {showAddForm && (
         <ProductAdd
           categories={categories}
-          reLoad={reLoad}
-          setReload={setReload}
+          onSuccess={() => {
+            setShowAddForm(false);
+            setReloadTrigger(prev => prev + 1);
+          }}
         />
-      ) : (
-        false
       )}
-      {dishesFilter.map((dish) => {
-        return (
-          <Product
-            key={dish.id}
-            dish={dish}
-            reLoad={reLoad}
-            setReload={setReload}
-          />
-        );
-      })}
-    </>
+
+      {/* Список товаров по категориям */}
+      {Object.entries(filteredGroups).map(([categoryId, group]) => (
+        <Box key={categoryId} sx={{ mb: 4 }}>
+          {/* Заголовок категории */}
+          <Typography
+            variant="h6"
+            sx={{
+              mb: 2,
+              fontWeight: 'bold',
+              color: 'primary.main',
+              display: 'flex',
+              alignItems: 'center'
+            }}
+          >
+            {group.category.name}
+            <Typography
+              variant="body2"
+              sx={{
+                ml: 1,
+                color: 'text.secondary'
+              }}
+            >
+              ({group.products.length} товаров)
+            </Typography>
+          </Typography>
+
+          <Divider sx={{ mb: 2 }} />
+
+          {/* Список товаров */}
+          <Box sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            flexWrap: 'wrap',
+            gap: 3
+          }}>
+            {group.products.map((product) => (
+              <Product
+                key={product.id}
+                product={product}
+                onUpdate={() => setReloadTrigger(prev => prev + 1)}
+              />
+            ))}
+          </Box>
+        </Box>
+      ))}
+    </Box>
   );
 }
+
 export default Products;

@@ -73,11 +73,11 @@ function Navigator() {
             {children.map(({ id: childId, link, active }) => (
               <ListItem disablePadding key={childId}>
                 <Link href={link}>
-                  <a>
+                  <span>
                     <ListItemButton selected={active} sx={item}>
                       <ListItemText>{childId}</ListItemText>
                     </ListItemButton>
-                  </a>
+                  </span>
                 </Link>
               </ListItem>
             ))}
@@ -85,11 +85,11 @@ function Navigator() {
               onClick={exit}
               disablePadding key={'exit'}>
               <Link href="/">
-                <a>
+                <span>
                   <ListItemButton sx={item}>
                     <ListItemText>Выход</ListItemText>
                   </ListItemButton>
-                </a>
+                </span>
               </Link>
             </ListItem>
           </Box>

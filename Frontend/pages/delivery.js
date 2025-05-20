@@ -1,7 +1,7 @@
 import React from 'react'
-import {Header} from "../components/Header/Header";
+import Header from "../components/Header/Header";
 import Maps from "../components/yaMaps/yaMaps";
-import { Footer } from "../components/Footer/Footer";
+import Footer from "../components/Footer/Footer";
 import Box from "@mui/material/Box";
 
 const Delivery = () => {

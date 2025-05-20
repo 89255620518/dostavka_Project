@@ -115,7 +115,7 @@
     .text {
         font-size: 1rem;
         line-height: 15px;
-        /*margin-top: 30px;*/
+        text-align: center;
     }
     .image {
         width: 100%;
@@ -128,10 +128,10 @@
         font-size: 1.5rem;
     }
     .cards {
-        display: grid;
-        width: 250px;
-        margin: -390px auto 0 auto;
-        align-items: center;
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        margin: 0;
     }
     .card {
         width: 250px;
@@ -144,11 +144,5 @@
     .box__text {
         display: grid;
         grid-template-columns: 1fr;
-    }
-}
-
-@media (max-width: 400px) {
-    .cards {
-        margin-top: -300px;
     }
 }

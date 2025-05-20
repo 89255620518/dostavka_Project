@@ -1,281 +1,359 @@
-import React, { useState, useEffect } from 'react';
-import { Container, Drawer } from "@mui/material";
-import Box from "@mui/material/Box";
-import IconButton from "@mui/material/IconButton";
-import iconsHeader from '../../public/icons/logoHeader.svg'
-import cart from '../../public/icons/cart.svg'
-import Link from "next/link";
-import { useAppDispatch, useAppSelector } from "../../redux/hooks.ts";
-import { setCounter } from './headerSlice'
+import { useState, useEffect, useCallback } from 'react';
+import {
+    Container,
+    Drawer,
+    Button,
+    Box,
+    IconButton
+} from "@mui/material";
 import MenuIcon from '@mui/icons-material/Menu';
 import CloseIcon from '@mui/icons-material/Close';
-import styles from '../Footer/style.module.css'
-import Image from 'next/image'
+import PhoneIcon from '@mui/icons-material/Phone';
+import AccountCircleIcon from '@mui/icons-material/AccountCircle';
+import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
+import Link from "next/link";
+import Image from 'next/image';
+import { useRouter } from 'next/router';
+import { useAppDispatch, useAppSelector } from "../../redux/hooks.ts";
+import { setCounter } from './headerSlice';
+import styles from './style.module.css';
 
-import { useRouter } from 'next/router'
-import stylese from './style.module.css'
-import ListItemText from "@mui/material/ListItemText";
-
-const style = {
-    logoTitle: {
-        color: 'white'
-    },
-    container: {
-        justifyContent: 'space-around',
-        margin: '0 auto 0 auto',
-        position: 'fixed',
-        paddingTop: '25px',
-        paddingBottom: '25px',
-        top: 0,
-        left: 0,
-        display: 'flex',
-        alignItems: 'center',
-        // background: '#0F131A',
-        zIndex: 1000,
-        width: '100%',
-    },
-    box: {
-        display: 'flex',
-        justifyContent: 'space-between',
-    },
-    btnActive: {
-        color: 'white',
-        // background: 'white',
-        borderRadius: '30px',
-        width: '105px',
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        height: '36px',
-        marginRight: '20px',
-        fontSize: '20px',
-        filter: 'drop-shadow(0px 0px 15px rgb(25, 226, 255)) drop-shadow(0px 0px 15px rgb(25, 226, 255))'
-    },
-    btn: {
-        color: 'white',
-        border: 'none',
-        outline: 'none',
-        background: 'none',
-        cursor: 'pointer',
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        height: '36px',
-        marginRight: '20px',
-        width: '105px',
-        fontSize: '20px'
-    },
-    btnMenu: {
-        color: 'white',
-        border: 'none',
-        outline: 'none',
-        background: 'none',
-        cursor: 'pointer',
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        height: '36px',
-        width: '200px',
-        textAlign: 'center',
-        fontSize: '20px'
-    },
-    btnMenuActive : {
-        color: 'white',
-        border: 'none',
-        outline: 'none',
-        // background: 'white',
-        borderRadius: '30px',
-        cursor: 'pointer',
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        height: '36px',
-        width: '200px',
-        textAlign: 'center',
-        fontSize: '20px',
-        filter: 'drop-shadow(0px 0px 15px rgb(25, 226, 255)) drop-shadow(0px 0px 15px rgb(25, 226, 255))'
-    },
-    btnDilivActive: {
-        color: 'white',
-        // background: 'white',
-        borderRadius: '30px',
-        width: '200px',
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        height: '36px',
-        marginRight: '20px',
-        fontSize: '20px',
-        filter: 'drop-shadow(0px 0px 15px rgb(25, 226, 255)) drop-shadow(0px 0px 15px rgb(25, 226, 255))'
-    },
-    btnDiliv: {
-        color: 'white',
-        border: 'none',
-        outline: 'none',
-        background: 'none',
-        cursor: 'pointer',
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        height: '36px',
-        marginRight: '20px',
-        width: '200px',
-        fontSize: '20px'
-    },
-    count: {
-        backgroundColor: 'white',
-        borderRadius: '50%',
-        width: '22px',
-        height: '22px',
-        color: 'black',
-        fontFamily: 'Inter',
-        fontStyle: 'normal',
-        fontWeight: 400,
-        fontSize: '14px',
-        lineHeight: '115.4%',
-        letterSpacing: '-0.05em',
-        position: 'absolute',
-        top: '-7px',
-        right: '-5px',
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-    },
-    btn_text: {
-        color: 'white',
-        border: 'none',
-        outline: 'none',
-        background: 'none',
-        // cursor: 'pointer',
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        height: '36px',
-        marginRight: '20px',
-        // width: '150px',
-        fontSize: '20px',
-    }
-}
-
-export const Header = () => {
-    const [value, setValue] = useState('')
+const Header = () => {
     const dispatch = useAppDispatch();
-    const [menu, setMenu] = useState(false)
-    const counter = useAppSelector(state => state.cart.cartLength)
-    const router = useRouter()
-    const handleMenu = () => {
-        setMenu(!menu)
-    }
+    const [menu, setMenu] = useState(false);
+    const counter = useAppSelector(state => state.cart.cartLength);
+    const cartItems = useAppSelector(state => state.cart.cartItems);
+    const router = useRouter();
+    const [accessToken, setAccessToken] = useState(null);
+    const [user, setUser] = useState(null);
 
-    const cartItems = useAppSelector(state => state.cart.cartItems)
+    // Проверка аутентификации
+    useEffect(() => {
+        if (typeof window !== 'undefined') {
+            setAccessToken(localStorage.getItem('accessToken'));
+            setUser(localStorage.getItem('user'));
+        }
+    }, []);
 
+    // Обновление счетчика корзины
+    useEffect(() => {
+        dispatch(setCounter(cartItems.length));
+    }, [cartItems.length, dispatch]);
+
+    // Эффект для фиксированного хедера при скролле
     useEffect(() => {
         const nav = document.getElementById('header');
-        window.addEventListener("scroll", function (e) {
-            if (window.pageYOffset > 0 && nav !== null) {
-                nav.style.cssText =
-                    "background: rgb(15, 19, 26, 0.5); margin: 0 auto; display: flex; justify-content: space-around; position: fixed; width: 100%;" +
-                    "top: 0; left: 0; padding-top: 25px; padding-bottom: 25px; z-index: 99999; backdrop-filter: blur(10px);" +
-                    "border-bottom: 1px solid #0F131A;"
-            } else if (nav !== null) {
-                nav.style.cssText =
-                    "background: none; margin: 0 auto; display: flex; justify-content: space-around; position: fixed; width: 100%;" +
-                    "top: 0; left: 0; padding-top: 25px; padding-bottom: 25px;"
-            }
-        });
-    }, [])
+        if (!nav) return;
 
-    useEffect(() => {
-        dispatch(setCounter(cartItems.length))
-    })
+        const handleScroll = () => {
+            if (window.pageYOffset > 0) {
+                nav.style.cssText = `
+                    background: rgb(15, 19, 26, 0.5);
+                    margin: 0 auto;
+                    display: flex;
+                    flex-direction: column;
+                    justify-content: space-around;
+                    position: fixed;
+                    width: 100%;
+                    top: 0;
+                    left: 0;
+                    padding: 10px 0;
+                    z-index: 99999;
+                    backdrop-filter: blur(10px);
+                    border-bottom: 1px solid #0F131A;
+                    align-items: center;
+                `;
+            } else {
+                nav.style.cssText = `
+                    background: none;
+                    margin: 0 auto;
+                    display: flex;
+                    flex-direction: column;
+                    justify-content: space-around;
+                    position: fixed;
+                    width: 100%;
+                    top: 0;
+                    left: 0;
+                    padding: 10px 0;
+                    align-items: center;
+                `;
+            }
+        };
+
+        window.addEventListener("scroll", handleScroll);
+        return () => window.removeEventListener("scroll", handleScroll);
+    }, []);
+
+    const toggleMenu = useCallback(() => {
+        setMenu(prev => !prev);
+    }, []);
+
+    // Стили вынесены в объект для лучшей читаемости
+    const style = {
+        btn: {
+            color: '#fff',
+            textDecoration: 'none',
+            margin: '0 15px',
+            fontSize: '16px',
+            fontWeight: '400',
+            cursor: 'pointer'
+        },
+        btnActive: {
+            color: '#fff',
+            textDecoration: 'none',
+            margin: '0 15px',
+            fontSize: '16px',
+            fontWeight: '600',
+            cursor: 'pointer'
+        },
+        btnDiliv: {
+            color: '#fff',
+            textDecoration: 'none',
+            margin: '0 15px',
+            fontSize: '16px',
+            fontWeight: '400',
+            cursor: 'pointer',
+            whiteSpace: 'nowrap'
+        },
+        btnDilivActive: {
+            color: '#fff',
+            textDecoration: 'none',
+            margin: '0 15px',
+            fontSize: '16px',
+            fontWeight: '600',
+            cursor: 'pointer',
+            whiteSpace: 'nowrap'
+        },
+        btnMenu: {
+            color: '#fff',
+            textDecoration: 'none',
+            margin: '15px 0',
+            fontSize: '18px',
+            fontWeight: '400',
+            cursor: 'pointer'
+        },
+        btnMenuActive: {
+            color: '#fff',
+            textDecoration: 'none',
+            margin: '15px 0',
+            fontSize: '18px',
+            fontWeight: '600',
+            cursor: 'pointer'
+        },
+        count: {
+            position: 'absolute',
+            top: '-10px',
+            right: '-10px',
+            background: 'red',
+            borderRadius: '50%',
+            width: '20px',
+            height: '20px',
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            fontSize: '12px',
+            fontWeight: 'bold'
+        }
+    };
 
     return (
-        <Container style={{ position: 'relative' }} >
-            <Box style={style.container} id='header'>
-                <Link href='/' style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <div style={{ cursor: 'pointer', margin: '0' }} className={`${styles.logo} ${styles.hover} ${styles.margin_logg}`} />
+        <Container style={{ position: 'relative' }}>
+            <Box className={styles.container} id='header'>
+                <Link href='/' passHref>
+                    <Box sx={{
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center'
+                    }}>
+                        <div className={`${styles.logo} ${styles.hover} ${styles.margin_logg}`} />
+                    </Box>
                 </Link>
-                <IconButton onClick={() => handleMenu()} sx={{ display: { xs: 'flex', md: 'none' } }}>
-                    <MenuIcon style={{ color: "white" }}/>
+
+                <IconButton
+                    onClick={toggleMenu}
+                    sx={{ display: { xs: 'flex', md: 'none' } }}
+                    aria-label="Меню"
+                >
+                    <MenuIcon style={{ color: "white" }} />
                 </IconButton>
-                <Box sx={{ display: { xs: 'none', md: 'flex' }, alignItems: 'center' }}>
-                    <Link style={style.btnActive} href='/'>
-                        <a className={styles.hover} style={router.asPath === '/' ? style.btnActive : style.btn}>Главная</a>
+
+                <Box sx={{
+                    display: { xs: 'none', md: 'flex' },
+                    alignItems: 'center',
+                    width: '100%',
+                    justifyContent: 'space-evenly'
+                }}>
+                    <Link href='/' passHref>
+                        <Box component="span" className={styles.hover}
+                            sx={router.asPath === '/' ? style.btnActive : style.btn}>
+                            Главная
+                        </Box>
                     </Link>
-                    <Link style={style.btnActiveDel} href='/delivery'>
-                        <a className={styles.hover} style={router.asPath === '/delivery' ? style.btnDilivActive : style.btnDiliv}>Оплата и доставка</a>
+
+                    <Link href='/delivery' passHref>
+                        <Box component="span" className={styles.hover}
+                            sx={router.asPath === '/delivery' ? style.btnDilivActive : style.btnDiliv}>
+                            Оплата и доставка
+                        </Box>
                     </Link>
-                    <Link style={style.btn } href='/contacts' >
-                        <a className={styles.hover} style={router.asPath === '/contacts' ? style.btnActive : style.btn}>Контакты</a>
+
+                    <Link href='/contacts' passHref>
+                        <Box component="span" className={styles.hover}
+                            sx={router.asPath === '/contacts' ? style.btnActive : style.btn}>
+                            Контакты
+                        </Box>
                     </Link>
-                    <p style={style.btn_text}>+7 (495) 139-64-44</p>
-                    <Link href='/cart' style={{ color: '#fff', cursor: 'pointer' }} >
-                        <div  className={styles.hover} style={{ position: 'relative', cursor: 'pointer',  }}>
-                            <div style={style.count}>{counter}</div>
-                            <Image
-                                 loader={() => cart.src}
-                                 alt='photo'
-                                 width={32}
-                                 height={28}
-                                 src={cart.src} />
-                        </div>
+
+                    <Link href="tel:+74951396444" passHref>
+                        <IconButton className={styles.phoneLink} aria-label="Телефон">
+                            <PhoneIcon className={styles.phoneIcon} />
+                        </IconButton>
                     </Link>
+
+                    {/* Блок авторизации/корзины */}
+                    {accessToken ? (
+                        <>
+                            <Link href='/cart' passHref>
+                                <IconButton sx={{ color: '#fff', marginRight: '20px', position: 'relative' }}>
+                                    <ShoppingCartIcon />
+                                    {counter > 0 && (
+                                        <Box sx={style.count}>{counter}</Box>
+                                    )}
+                                </IconButton>
+                            </Link>
+
+                            <Link href='/cabinet' passHref>
+                                <IconButton sx={{ color: '#fff' }}>
+                                    <AccountCircleIcon />
+                                </IconButton>
+                            </Link>
+                        </>
+                    ) : (
+                        <>
+                            <Link href='/login' passHref>
+                                <Button
+                                    variant="outlined"
+                                    sx={{
+                                        color: 'white',
+                                        borderColor: 'white',
+                                        marginRight: '15px'
+                                    }}
+                                >
+                                    Вход
+                                </Button>
+                            </Link>
+
+                            <Link href='/register' passHref>
+                                <Button
+                                    variant="contained"
+                                    sx={{
+                                        backgroundColor: 'white',
+                                        color: 'black',
+                                        '&:hover': {
+                                            backgroundColor: '#e0e0e0'
+                                        }
+                                    }}
+                                >
+                                    Регистрация
+                                </Button>
+                            </Link>
+                        </>
+                    )}
                 </Box>
             </Box>
-            {menu &&
-                <Box sx={{
-                    position: 'fixed',
-                    top: '0',
-                    left: '0',
-                    backgroundColor: 'rgba(0,0,0, 0.7)',
-                    width: '100%',
-                    height: '100%',
-                    zIndex: '9999999999999999999',
 
-                }}
-                >
-                    <Box sx={{
-                        position: 'fixed',
-                        top: '0',
-                        left: '0',
-                        background: 'linear-gradient(183.65deg, #0F131A 19.64%, #797777 80.16%) fixed center',
+            {/* Мобильное меню */}
+            <Drawer
+                anchor="right"
+                open={menu}
+                onClose={toggleMenu}
+                sx={{
+                    '& .MuiDrawer-paper': {
+                        background: 'linear-gradient(183.65deg, #0F131A 19.64%, #797777 80.16%)',
                         width: '100%',
-                        height: '100%',
                         display: 'flex',
                         flexDirection: 'column',
                         alignItems: 'center',
-                        zIndex: 9999,
-                    }}>
-                        <IconButton onClick={() => handleMenu()} sx={{ position: 'absolute', top: '15px', right: '15px' }}>
-                            <CloseIcon style={{ color: 'white' }} />
-                        </IconButton>
-                        <div style={{ marginTop: '70px' }}/>
-                        <Link style={style.btnMenu } href='/menu' >
-                            <a style={router.asPath === '/menu' ? style.btnMenuActive : style.btnMenu}>Наше меню</a>
-                        </Link>
-                        <Link style={style.btnMenu} href='/nabor' >
-                            <a style={router.asPath === '/nabor' ? style.btnMenuActive : style.btnMenu}>Готовые наборы</a>
-                        </Link>
-                        <Link style={style.btnActive} href='/'>
-                            <a style={router.asPath === '/' ? style.btnMenuActive : style.btnMenu}>Главная</a>
-                        </Link>
-                        <Link style={style.btnMenu} href='/delivery'>
-                            <a style={router.asPath === '/delivery' ? style.btnMenuActive : style.btnMenu}>Оплата и доставка</a>
-                        </Link>
-                        <Link style={style.btnMenu } href='/contacts' >
-                            <a style={router.asPath === '/contacts' ? style.btnMenuActive : style.btnMenu}>Контакты</a>
+                        paddingTop: '70px'
+                    }
+                }}
+            >
+                <IconButton
+                    onClick={toggleMenu}
+                    sx={{
+                        position: 'absolute',
+                        top: '15px',
+                        right: '15px'
+                    }}
+                    aria-label="Закрыть меню"
+                >
+                    <CloseIcon style={{ color: 'white' }} />
+                </IconButton>
+
+                {accessToken ? (
+                    <>
+                        <Link href='/account' passHref>
+                            <Box component="span"
+                                sx={router.asPath === '/cabinet' ? style.btnMenuActive : style.btnMenu}>
+                                Личный кабинет
+                            </Box>
                         </Link>
 
-                        <Link href='/cart' style={style.btnMenu} >
-                            <a style={router.asPath === '/cart' ? style.btnMenuActive : style.btnMenu}>Корзина</a>
+                        <Link href='/cart' passHref>
+                            <Box component="span"
+                                sx={router.asPath === '/cart' ? style.btnMenuActive : style.btnMenu}>
+                                Корзина ({counter})
+                            </Box>
                         </Link>
-                        <div style={{ marginTop: '30px' }} />
-                        <Link href='/' style={{ cursor: 'pointer' }}>
-                            <div style={{ cursor: 'pointer' }} className={styles.logo} />
+                    </>
+                ) : (
+                    <>
+                        <Link href='/login' passHref>
+                            <Box component="span"
+                                sx={router.asPath === '/login' ? style.btnMenuActive : style.btnMenu}>
+                                Вход
+                            </Box>
                         </Link>
+
+                        <Link href='/register' passHref>
+                            <Box component="span"
+                                sx={router.asPath === '/register' ? style.btnMenuActive : style.btnMenu}>
+                                Регистрация
+                            </Box>
+                        </Link>
+                    </>
+                )}
+
+                <Link href='/' passHref>
+                    <Box component="span"
+                        sx={router.asPath === '/' ? style.btnMenuActive : style.btnMenu}>
+                        Главная
                     </Box>
+                </Link>
+
+                <Link href='/delivery' passHref>
+                    <Box component="span"
+                        sx={router.asPath === '/delivery' ? style.btnMenuActive : style.btnMenu}>
+                        Оплата и доставка
+                    </Box>
+                </Link>
+
+                <Link href='/contacts' passHref>
+                    <Box component="span"
+                        sx={router.asPath === '/contacts' ? style.btnMenuActive : style.btnMenu}>
+                        Контакты
+                    </Box>
+                </Link>
+
+                <Box sx={{ marginTop: '30px' }}>
+                    <Link href='/' passHref>
+                        <div className={styles.logo} />
+                    </Link>
                 </Box>
-            }
+            </Drawer>
         </Container>
-    )
-}
+    );
+};
+
+export default Header;

@@ -3,78 +3,164 @@ import Avatar from "@mui/material/Avatar";
 import Button from "@mui/material/Button";
 import CssBaseline from "@mui/material/CssBaseline";
 import TextField from "@mui/material/TextField";
-import FormControlLabel from "@mui/material/FormControlLabel";
-import Checkbox from "@mui/material/Checkbox";
-import Link from "@mui/material/Link";
-import Grid from "@mui/material/Grid";
 import Box from "@mui/material/Box";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import Typography from "@mui/material/Typography";
 import Container from "@mui/material/Container";
-import { Alert, Snackbar } from "@mui/material";
+import { Alert, Snackbar, IconButton, InputAdornment } from "@mui/material";
 import { createTheme, ThemeProvider } from "@mui/material/styles";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
-import api from "../api/api";
-
-function Copyright(props) {
-  return (
-    <Typography
-      variant="body2"
-      color="text.secondary"
-      align="center"
-      {...props}
-    >
-      {"Copyright © "}
-      <Link color="inherit" href="https://tyteda.ru/">
-        tyteda.ru
-      </Link>{" "}
-      {new Date().getFullYear()}
-      {"."}
-    </Typography>
-  );
-}
+import Head from "next/head";
+import Header from "../components/Header/Header";
+import Footer from "../components/footer/Footer";
+import Visibility from "@mui/icons-material/Visibility";
+import VisibilityOff from "@mui/icons-material/VisibilityOff";
+import NextLink from "next/link";
+import appService from '../api/apiNode.js';
 
 const theme = createTheme();
 
 export default function SignIn() {
   const [toast, setToast] = useState(false);
+  const [toastMessage, setToastMessage] = useState("Неверный email или пароль");
+  const [showPassword, setShowPassword] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
-    if (localStorage.getItem("access_token")) {
-      router.push("/admin");
+    const accessToken = localStorage.getItem("accessToken");
+    const user = localStorage.getItem("user");
+
+    if (accessToken && user) {
+      const userData = JSON.parse(user);
+
+      // Здесь вы можете сохранить токены, если это необходимо
+      localStorage.setItem("accessToken", accessToken);
+      localStorage.setItem("user", user);
+
+      if (userData.role === 'admin') {
+        router.push("/admin");
+      } else {
+        localStorage.setItem("accessToken", accessToken);
+        localStorage.setItem("user", user);
+        router.push("/");
+      }
     }
-  });
+  }, [router]);
+
+
+  const handleClickShowPassword = () => {
+    setShowPassword(!showPassword);
+  };
+
+  const handleMouseDownPassword = (event) => {
+    event.preventDefault();
+  };
+
+  // Страница SignIn
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+
     try {
-      const response = await api("/login", {
-        method: "POST",
-        headers: {
-          Accept: "application/json",
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          username: event.target.login.value,
-          password: event.target.password.value,
-        }),
-      });
-      localStorage.setItem("access_token", response.access_token);
-      await router.push("/admin");
+      const credentials = {
+        email: formData.get('email'),
+        password: formData.get('password'),
+      };
+
+      // Используем appService для логина
+      const response = await appService.login(credentials);
+
+      // Сохраняем токены и данные пользователя
+      localStorage.setItem("accessToken", response.accessToken);
+      localStorage.setItem("refreshToken", response.refreshToken);
+      localStorage.setItem("user", JSON.stringify(response.user));
+
+      // Сохраняем время истечения токенов
+      const tokenData = {
+        accessToken: response.accessToken,
+        refreshToken: response.refreshToken,
+        accessTokenExpires: Date.now() + 15 * 60 * 1000, // 15 минут
+        refreshTokenExpires: Date.now() + 15 * 24 * 60 * 60 * 1000, // 15 дней
+      };
+      localStorage.setItem("tokenData", JSON.stringify(tokenData));
+
+      // Запускаем проверку токена
+      startTokenCheck();
+
+      // Перенаправляем в зависимости от роли
+      if (response.user.role === 'admin') {
+        await router.push("/admin");
+      } else {
+        await router.push("/");
+      }
     } catch (err) {
+      setToastMessage(err instanceof Error ? err.message : "Ошибка входа");
       setToast(true);
     }
   };
 
+  // Функция для проверки и обновления токена
+  const startTokenCheck = () => {
+    const checkInterval = setInterval(async () => {
+      const tokenDataStr = localStorage.getItem("tokenData");
+      if (!tokenDataStr) {
+        clearInterval(checkInterval);
+        return;
+      }
+
+      const tokenData = JSON.parse(tokenDataStr);
+      const now = Date.now();
+
+      // Если access token истек или скоро истечет (например, осталось меньше 5 минут)
+      if (now >= tokenData.accessTokenExpires - 5 * 60 * 1000) {
+        try {
+          const refreshToken = localStorage.getItem("refreshToken");
+          if (!refreshToken) throw new Error("No refresh token");
+
+          // Обновляем токены
+          const response = await appService.refreshToken(refreshToken);
+
+          // Сохраняем новые токены
+          localStorage.setItem("accessToken", response.accessToken);
+          localStorage.setItem("refreshToken", response.refreshToken);
+
+          // Обновляем данные о времени истечения
+          const newTokenData = {
+            accessToken: response.accessToken,
+            refreshToken: response.refreshToken,
+            accessTokenExpires: Date.now() + 15 * 60 * 1000, // 15 минут
+            refreshTokenExpires: Date.now() + 15 * 24 * 60 * 60 * 1000, // 15 дней
+          };
+          localStorage.setItem("tokenData", JSON.stringify(newTokenData));
+        } catch (error) {
+          // Если не удалось обновить токен - разлогиниваем
+          localStorage.removeItem("accessToken");
+          localStorage.removeItem("refreshToken");
+          localStorage.removeItem("user");
+          localStorage.removeItem("tokenData");
+          clearInterval(checkInterval);
+          router.push("/login");
+        }
+      }
+    }, 60 * 1000); // Проверяем каждую минуту
+
+    return () => clearInterval(checkInterval);
+  };
+
   return (
     <ThemeProvider theme={theme}>
-      <Container component="main" maxWidth="xs">
+      <Head>
+        <title>Поминки-Доставка - авторизация</title>
+        <meta name="viewport" content="initial-scale=1.0, width=device-width" />
+      </Head>
+
+      <Header />
+      <Container component="main" maxWidth="xs" sx={{ paddingTop: '150px' }}>
         <CssBaseline />
         <Box
           sx={{
-            marginTop: 8,
             display: "flex",
             flexDirection: "column",
             alignItems: "center",
@@ -88,7 +174,7 @@ export default function SignIn() {
             <LockOutlinedIcon />
           </Avatar>
           <Typography component="h1" variant="h5">
-            Личный кабинет
+            Вход в личный кабинет
           </Typography>
           <Box
             component="form"
@@ -100,10 +186,10 @@ export default function SignIn() {
               margin="normal"
               required
               fullWidth
-              id="login"
-              label="login"
-              name="login"
-              autoComplete="login"
+              id="email"
+              label="Email"
+              name="email"
+              autoComplete="email"
               autoFocus
             />
             <TextField
@@ -111,15 +197,35 @@ export default function SignIn() {
               required
               fullWidth
               name="password"
-              label="Password"
-              type="password"
+              label="Пароль"
+              type={showPassword ? "text" : "password"}
               id="password"
               autoComplete="current-password"
+              InputProps={{
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <IconButton
+                      aria-label="toggle password visibility"
+                      onClick={handleClickShowPassword}
+                      onMouseDown={handleMouseDownPassword}
+                      edge="end"
+                      sx={{
+                        '&:hover': {
+                          backgroundColor: 'transparent',
+                        },
+                        padding: '5px',
+                      }}
+                    >
+                      {showPassword ? (
+                        <VisibilityOff sx={{ color: 'action.active' }} />
+                      ) : (
+                        <Visibility sx={{ color: 'action.active' }} />
+                      )}
+                    </IconButton>
+                  </InputAdornment>
+                ),
+              }}
             />
-            {/* <FormControlLabel
-              control={<Checkbox value="remember" color="primary" />}
-              label="Remember me"
-            /> */}
             <Button
               type="submit"
               fullWidth
@@ -128,21 +234,25 @@ export default function SignIn() {
             >
               Войти
             </Button>
-            {/* <Grid container>
-              <Grid item xs>
-                <Link href="#" variant="body2">
-                  Forgot password?
-                </Link>
-              </Grid>
-              <Grid item>
-                <Link href="#" variant="body2">
-                  {"Don't have an account? Sign Up"}
-                </Link>
-              </Grid>
-            </Grid> */}
           </Box>
         </Box>
-        <Copyright sx={{ mt: 8, mb: 4 }} />
+        <Box sx={{ display: 'flex', justifyContent: 'center', flexDirection: 'column', alignItems: 'center' }}>
+          <p style={{ margin: '16px 0 5px 0', fontSize: '20px' }}>Еще не зарегистрированы?</p>
+          <NextLink href="/register" passHref>
+            <Typography
+              component="span"
+              sx={{
+                margin: '16px 0 16px 10px',
+                fontSize: '20px',
+                color: 'red',
+                textDecoration: 'none',
+                cursor: 'pointer'
+              }}
+            >
+              Регистрация
+            </Typography>
+          </NextLink>
+        </Box>
         <Snackbar
           open={toast}
           autoHideDuration={3000}
@@ -158,10 +268,11 @@ export default function SignIn() {
             severity="error"
             sx={{ width: "100%" }}
           >
-            Неверный логин или пароль
+            {toastMessage}
           </Alert>
         </Snackbar>
       </Container>
+      <Footer />
     </ThemeProvider>
   );
 }

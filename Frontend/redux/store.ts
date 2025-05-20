@@ -2,9 +2,11 @@ import { configureStore } from '@reduxjs/toolkit';
 import cartSlice from '../components/CartComponent/cartSlice';
 import headerSlice from '../components/Header/headerSlice'
 import dishesSlice from '../components/MenuComponent/redux/dishesSlice'
+import authSlice from "./authSlice"
 
 export const store = configureStore({
     reducer: {
+        auth: authSlice,
         header: headerSlice,
         dishes: dishesSlice,
         cart: cartSlice

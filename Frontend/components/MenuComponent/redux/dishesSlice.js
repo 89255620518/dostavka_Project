@@ -1,52 +1,119 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import { apiResolver } from "next/dist/server/api-utils/node";
-import api from "../../../api/api";
-import { headerSlice } from "../../Header/headerSlice";
+import appService from "../../../api/apiNode";
 
-export const getDishes = async () => {
-  const res = await api("/dishes", {
-    method: "GET",
-  });
-  return res;
+// Начальное состояние
+const initialState = {
+  dishes: [],
+  categories: [],
+  currentDish: null,
+  maxLength: null,
+  status: 'idle', // 'idle' | 'loading' | 'succeeded' | 'failed'
+  error: null
 };
 
-export const dishesSlice = createSlice({
-  name: "menu",
-  initialState: {
-    dish: {
-      id: 0 || null,
-      name: "" || null,
-      image: "" || null,
-      price: 0 || null,
-      weight: 0 || null,
-      size: 0 || null,
-      category: {
-        id: 0 || null,
-        name: "" || null,
-        image: "" || null,
-      },
-    },
-    maxLength: null
-  },
-  reducers: {
-    setDish: (state, action) => {
-      state.dish = action.payload;
-    },
-    setCategory: (state, action) => {
-      state.category = action.payload;
-    },
-    setMax: (state, action) => {
-      state.maxLength = action.payload
+// Асинхронные Thunks с использованием appService
+export const fetchDishes = createAsyncThunk(
+  'dishes/fetchDishes',
+  async (_, { rejectWithValue }) => {
+    try {
+      return await appService.getProducts();
+    } catch (error) {
+      return rejectWithValue(error.message || 'Failed to fetch dishes');
     }
+  }
+);
+
+export const fetchCategories = createAsyncThunk(
+  'dishes/fetchCategories',
+  async (_, { rejectWithValue }) => {
+    try {
+      return await appService.getCategories();
+    } catch (error) {
+      return rejectWithValue(error.message || 'Failed to fetch categories');
+    }
+  }
+);
+
+export const fetchDishById = createAsyncThunk(
+  'dishes/fetchDishById',
+  async (id, { rejectWithValue }) => {
+    try {
+      return await appService.getProductById(id);
+    } catch (error) {
+      return rejectWithValue(error.message || 'Failed to fetch dish');
+    }
+  }
+);
+
+const dishesSlice = createSlice({
+  name: "dishes",
+  initialState,
+  reducers: {
+    setCurrentDish: (state, action) => {
+      state.currentDish = action.payload;
+    },
+    setMaxLength: (state, action) => {
+      state.maxLength = action.payload;
+    },
+    resetDishesState: () => initialState,
   },
-  extraReducers: {},
+  extraReducers: (builder) => {
+    builder
+      // Обработка fetchDishes
+      .addCase(fetchDishes.pending, (state) => {
+        state.status = 'loading';
+      })
+      .addCase(fetchDishes.fulfilled, (state, action) => {
+        state.status = 'succeeded';
+        state.dishes = action.payload;
+      })
+      .addCase(fetchDishes.rejected, (state, action) => {
+        state.status = 'failed';
+        state.error = action.payload;
+      })
+
+      // Обработка fetchCategories
+      .addCase(fetchCategories.pending, (state) => {
+        state.status = 'loading';
+      })
+      .addCase(fetchCategories.fulfilled, (state, action) => {
+        state.status = 'succeeded';
+        state.categories = action.payload;
+      })
+      .addCase(fetchCategories.rejected, (state, action) => {
+        state.status = 'failed';
+        state.error = action.payload;
+      })
+
+      // Обработка fetchDishById
+      .addCase(fetchDishById.pending, (state) => {
+        state.status = 'loading';
+      })
+      .addCase(fetchDishById.fulfilled, (state, action) => {
+        state.status = 'succeeded';
+        state.currentDish = action.payload;
+      })
+      .addCase(fetchDishById.rejected, (state, action) => {
+        state.status = 'failed';
+        state.error = action.payload;
+      });
+  },
 });
 
-const { actions, reducer } = dishesSlice;
-
+// Экспорт действий и редюсера
 export const {
-  setDish,
-  setCategory,
-  setMax,
-} = actions;
-export default reducer;
+  setCurrentDish,
+  setMaxLength,
+  resetDishesState
+} = dishesSlice.actions;
+
+export default dishesSlice.reducer;
+
+// Селекторы
+export const selectAllDishes = (state) => state.dishes.dishes;
+export const selectDishById = (id) => (state) =>
+  state.dishes.dishes.find(dish => dish.id === id);
+export const selectCurrentDish = (state) => state.dishes.currentDish;
+export const selectCategories = (state) => state.dishes.categories;
+export const selectDishesStatus = (state) => state.dishes.status;
+export const selectDishesError = (state) => state.dishes.error;

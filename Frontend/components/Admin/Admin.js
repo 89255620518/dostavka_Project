@@ -6,7 +6,7 @@ import LooksOneIcon from "@mui/icons-material/LooksOne";
 import LooksTwoIcon from "@mui/icons-material/LooksTwo";
 import Looks3Icon from "@mui/icons-material/Looks3";
 import { Box } from "@mui/material";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const style = {
   admin: {
@@ -21,12 +21,12 @@ const style = {
 };
 
 const items = {
-  1: {
-    id: 1,
-    name: "Заказы",
-    icon: <LooksOneIcon />,
-    page: <Orders />,
-  },
+  // 1: {
+  //   id: 1,
+  //   name: "Заказы",
+  //   icon: <LooksOneIcon />,
+  //   page: <Orders />,
+  // },
   2: {
     id: 2,
     name: "Категории",
@@ -41,8 +41,8 @@ const items = {
   },
 };
 
-function Admin() {
-  const [page, setPage] = useState(1);
+function Admin({ refresh, accessToken }) {
+  const [page, setPage] = useState(2);
 
   return (
     <>

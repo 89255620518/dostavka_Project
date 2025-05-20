@@ -1,9 +1,9 @@
 import React from 'react'
 
 import {Button, Typography, Container } from "@mui/material";
-import {Header} from "../components/Header/Header";
+import Header from "../components/Header/Header";
 import Box from "@mui/material/Box";
-import {Footer} from "../components/Footer/Footer";
+import Footer from "../components/Footer/Footer";
 import { useRouter } from "next/router";
 
 const Cancel = () => {

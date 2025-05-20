@@ -9,9 +9,6 @@ import "swiper/css/navigation";
 
 import styles from "./styles.module.css";
 
-// import required modules
-import { Pagination, Navigation } from "swiper";
-
 export default function Slider({ links, handleItem }) {
   const [swiperRef, setSwiperRef] = useState(null);
 
@@ -25,7 +22,7 @@ export default function Slider({ links, handleItem }) {
         spaceBetween={30}
         className={styles.mySwiper}
       >
-        { links ? links.map((el, i) => {
+        {links ? links.map((el, i) => {
           return (
             <SwiperSlide key={i} className={styles.s}>
               <button
@@ -38,7 +35,7 @@ export default function Slider({ links, handleItem }) {
               </button>
             </SwiperSlide>
           );
-        }) : null }
+        }) : null}
       </Swiper>
     </>
   );
