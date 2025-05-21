@@ -212,7 +212,7 @@ const appService = {
 
   async getCart() {
     try {
-      const response = await apiClient.get('/cart');
+      const response = await apiClient.get('/carts');
       return response.data;
     } catch (error) {
       if (axios.isAxiosError(error)) {
@@ -225,7 +225,7 @@ const appService = {
 
   async addToCart(productId, quantity = 1) {
     try {
-      const response = await apiClient.post('/cart/add', { productId, quantity });
+      const response = await apiClient.post('/carts/add', { productId, quantity });
       return response.data;
     } catch (error) {
       if (axios.isAxiosError(error)) {
@@ -239,7 +239,7 @@ const appService = {
   async removeFromCart(productId) {
     try {
       // Изменяем метод на DELETE и передаем productId в URL
-      const response = await apiClient.delete(`/cart/remove/${productId}`);
+      const response = await apiClient.delete(`/carts/remove/${productId}`);
       return response.data;
     } catch (error) {
       if (axios.isAxiosError(error)) {
@@ -252,7 +252,7 @@ const appService = {
 
   async updateCartItem(productId, quantity) {
     try {
-      const response = await apiClient.put('/cart/update', { productId, quantity });
+      const response = await apiClient.put('/carts/update', { productId, quantity });
       return response.data;
     } catch (error) {
       if (axios.isAxiosError(error)) {
@@ -265,7 +265,7 @@ const appService = {
 
   async clearCart() {
     try {
-      const response = await apiClient.delete('/cart/clear');
+      const response = await apiClient.delete('/carts/clear');
       return response.data;
     } catch (error) {
       if (axios.isAxiosError(error)) {
@@ -279,7 +279,11 @@ const appService = {
 
   async createProduct(productData) {
     try {
-      const response = await apiClient.post('/products/createProduct', productData);
+      const response = await apiClient.post('/products/createProduct', productData, {
+        headers: {
+          'Content-Type': 'multipart/form-data'
+        }
+      });
       return response.data;
     } catch (error) {
       if (axios.isAxiosError(error)) {

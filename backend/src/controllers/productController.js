@@ -50,11 +50,11 @@ export const createProduct = async (req, res) => {
             });
         }
 
-        // Обработка загруженного изображения
         let imageUrl = null;
         if (req.file) {
             imageUrl = `${req.protocol}://${req.get('host')}/uploads/products/${req.file.filename}`;
         }
+        // const imageUrl = `${req.protocol}://${req.get('host')}/uploads/products/${req.file.filename}`;
 
 
         // Создание товара
@@ -81,7 +81,7 @@ export const createProduct = async (req, res) => {
                 unit: product.unit,
                 quantity: product.quantity,
                 categoryId: product.categoryId,
-                imageUrl: imageUrl,
+                imageUrl: product.imageUrl
             },
         });
     } catch (error) {

@@ -1,4 +1,4 @@
-import React, {useEffect, useState, useRef} from 'react'
+import React, { useEffect, useState, useRef } from 'react'
 import { Button, 
          Container, 
          ToggleButton, 
@@ -10,7 +10,7 @@ import styles from './style.module.css'
 import CartItem from './CartItem';
 import { useAppDispatch, useAppSelector } from "../../redux/hooks.ts";
 import TextField from '@mui/material/TextField';
-import api from '../../api/api'
+import appService from '../../api/apiNode'; // Измененный импорт
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import {DateTimePicker, TimePicker} from "@mui/x-date-pickers";
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
@@ -61,7 +61,6 @@ const CartComponent = (effect, deps) => {
     })
     const [error, setError] = useState(false)
     const [errorMessage, setErrorMessage] = useState('')
-
     const [zone, setZone] = useState(0);
 
     const result = zone === 1 ? "#53B6FE" : 
@@ -69,8 +68,6 @@ const CartComponent = (effect, deps) => {
                    zone === 3 ? "#FDBD5A" : 
                    zone === 4 ? "#F27874" :
                    "#ccc"
-
-
 
     const preventScroll = () => {
         window.addEventListener('scroll', () => {
@@ -119,13 +116,8 @@ const CartComponent = (effect, deps) => {
             setError(true)
             setErrorMessage("Мы не работаем в этой зоне!")
         } else {
-            await api('/orders', {
-                method: 'POST',
-                headers: {
-                    Accept: "application/json",
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify({
+            try {
+                await appService.createOrder({
                     dishes: res,
                     date: date,
                     comment: values.comment !== '' || null ? values.comment : '',
@@ -137,16 +129,24 @@ const CartComponent = (effect, deps) => {
                         email: values.email,
                         phone: values.phone,
                     }
-                })
-            })
-            setZone(0)
-            dispatch(clearCart())
-            values.name = ''
-            values.phone = ''
-            values.email = ''
-            values.comment = ''
-            setAddress({ street: '', entrance: '', storey: '', apartment: '' });
-            setComment('');
+                });
+                
+                setZone(0);
+                dispatch(clearCart());
+                setValues({
+                    ...values,
+                    name: '',
+                    phone: '',
+                    email: '',
+                    comment: ''
+                });
+                setAddress({ street: '', entrance: '', storey: '', apartment: '' });
+                setComment('');
+            } catch (error) {
+                console.error('Ошибка при создании заказа:', error);
+                setError(true);
+                setErrorMessage('Ошибка при оформлении заказа');
+            }
         }
     }
 
@@ -159,42 +159,42 @@ const CartComponent = (effect, deps) => {
         }
     }, [cartLength])
 
-
     const handleChange = (e) => {
         const target = e.target;
         const value = target.value;
         const name = target.name;
         setValues({...values, [name]: value})
     }
+    
     const handleChangeAddress = (e) => {
         const target = e.target;
         const value = target.value;
         const name = target.name;
         setAddress({...address, [name]: value});
     }
+    
     const handleInput = (e) => {
         e.preventDefault()
         setInput(!input)
     }
 
     useEffect(() => {
-        async function fetchData() {
+        const fetchOrders = async () => {
             try {
-                const res = await api("/orders", {
-                    method: "GET",
-                });
-                setOreders(res.data);
+                const ordersData = await appService.getOrders();
+                setOreders(ordersData);
             } catch (error) {
-                console.log(error);
+                console.error('Ошибка при получении заказов:', error);
             }
-        }
-        fetchData();
+        };
+        fetchOrders();
     }, []);
 
     const orderId = () => {
-        if(orders.length > 10) {
+        if(orders && orders.length > 10) {
             return orders[orders.length-1].id + 1
         }
+        return Math.floor(Math.random() * 10000); // Fallback если orders не загрузились
     }
 
     useEffect(() => {
@@ -202,19 +202,6 @@ const CartComponent = (effect, deps) => {
             setZone(0)
         }
     }, [inputAddr, address.street])
-
-    // useEffect(() => {
-    //     if (zone !== 0) {
-    //         setError(false)
-    //         setErrorMessage('')
-    //     } else if (zone === 0 && values.deliveryMethod !== 'pickup') {
-    //         setError(true)
-    //         setErrorMessage('Доставка в данную зону недоступна!')
-    //     } else if (zone === 0 && values.deliveryMethod === 'pickup' && values.name && values.phone && values.email) {
-    //         setError(false)
-    //         setErrorMessage('')
-    //     }
-    // }, [zone, values.deliveryMethod])
 
     return (
         <Container className={styles.background} id="root">
@@ -326,8 +313,6 @@ const CartComponent = (effect, deps) => {
                               onClick={(e) => {
                                   handleChange(e)
                                   setErrorMessage('Заполните форму')
-                                  // setError(false)
-                                  // setErrorMessage('')
                               }} />Курьер</p>
                     <p><input type='radio' 
                               name='deliveryMethod' 
@@ -353,14 +338,8 @@ const CartComponent = (effect, deps) => {
                         placeholder='Город, улица, дом'
                         disabled={values.deliveryMethod === 'pickup' ? true : false}
                         onFocus={() => {
-                            // if (zone === 0) {
-                            //     setError(true)
-                            //     setErrorMessage('Доставка для этой зоны недоступна!')
-                            // }
-                            // else if (zone !== 0) {
-                                setError(false)
-                                setErrorMessage('')
-                            // }
+                            setError(false)
+                            setErrorMessage('')
                         }}
                         onChange={(e) => {
                             handleAddress(e)
@@ -417,7 +396,6 @@ const CartComponent = (effect, deps) => {
                             className={styles.form__input}
                             type='text'
                             name='apartment'
-                            
                             onChange={(e) => handleChangeAddress(e)}
                             placeholder='Квартира'
                             disabled={values.deliveryMethod === 'pickup' ? true : false}
@@ -513,7 +491,6 @@ const CartComponent = (effect, deps) => {
                     </div>
 
                      <button className={styles.sticky__btn} type='submit' onClick={() => {
-
                          if ((zone === 0 && values.deliveryMethod === 'pickup') || 
                              (zone !== 0 && values.deliveryMethod === 'delivery')) {
                              postOrder()

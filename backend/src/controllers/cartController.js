@@ -2,9 +2,9 @@ import { Cart, CartItem } from "../models/Cart.js";
 import { Product } from "../models/Products.js";
 
 export class CartController {
-    async getCart(res) {
+    async getCart(req, res) {
         try {
-            const userId = res.user.id;
+            const userId = req.user.id;
 
             const cart = await Cart.findOne({
                 where: { userId },
@@ -50,7 +50,7 @@ export class CartController {
 
     async addToCart(req, res) {
         try {
-            const userId = res.user.id;
+            const userId = req.user.id;
             const { productId, quantity = 1 } = req.body;
 
             if (!productId) {
@@ -138,7 +138,7 @@ export class CartController {
 
     async removeFromCart(req, res) {
         try {
-            const userId = (req).user.id;
+            const userId = req.user.id;
             const { productId } = req.params;
 
             if (!productId) {
@@ -198,7 +198,7 @@ export class CartController {
 
     async clearCart(req, res) {
         try {
-            const userId = (req).user.id;
+            const userId = req.user.id;
 
             const cart = await Cart.findOne({ where: { userId } });
             if (!cart) {
@@ -225,7 +225,7 @@ export class CartController {
 
     async updateCartItem(req, res) {
         try {
-            const userId = (req).user.id;
+            const userId = req.user.id;
             const { productId, quantity } = req.body;
 
             if (!productId || quantity === undefined) {

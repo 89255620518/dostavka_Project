@@ -1,21 +1,20 @@
 import React, { useEffect, useState } from 'react';
 import styles from './style.module.css';
-import { Container, Modal } from "@mui/material";
+import { Container, Modal, Avatar } from "@mui/material";
 import Box from "@mui/material/Box";
 import Link from "next/link";
-import Image from 'next/image';
-import noImage from '../../public/Image/no-camera--v1.png';
 import appService from "../../api/apiNode";
 import { useRouter } from "next/router";
 import mini from '../../public/Image/mini.jpg';
 import middle from '../../public/Image/middle.jpg';
 import big from '../../public/Image/big.jpg';
+import Image from 'next/image';
 
 const arrTest = [
     {
         id: 144,
-        image: mini,
-        title: 'Мини',
+        imageUrl: mini,
+        name: 'Мини',
         description: 'Рассчитан на 6-8 персон',
         weight: '~10',
         unit: 'кг',
@@ -39,8 +38,8 @@ const arrTest = [
     },
     {
         id: 145,
-        image: middle,
-        title: 'Средний',
+        imageUrl: middle,
+        name: 'Средний',
         description: 'Рассчитан на 10-12 персон',
         weight: '~25',
         unit: 'кг',
@@ -68,8 +67,8 @@ const arrTest = [
     },
     {
         id: 146,
-        image: big,
-        title: 'Большой',
+        imageUrl: big,
+        name: 'Большой',
         description: 'Рассчитан на 25-30 персон',
         weight: '~57',
         unit: 'кг',
@@ -123,16 +122,16 @@ const ProductModal = ({ product, onClose, quantity, onAdd, onRemove }) => (
         >
             <Box sx={{ display: 'flex' }} className={styles.box__img}>
                 <Image
-                    loader={() => product.image.src}
+                    loader={() => product.imageUrl}
                     width={300}
                     height={300}
                     alt='photo'
-                    src={product.image.src}
+                    src={product.imageUrl}
                     className={styles.img}
                 />
                 <Box sx={{ margin: { md: '0 0 0 50px', xs: '0' } }}>
                     <h4 style={{ fontSize: '35px', color: 'black', textAlign: 'left' }}>
-                        {product.title}
+                        {product.name}
                     </h4>
                     <p style={{ fontSize: '17px', color: 'black', textAlign: 'left' }}>
                         {product.description}
@@ -142,11 +141,11 @@ const ProductModal = ({ product, onClose, quantity, onAdd, onRemove }) => (
                             <p style={{ fontSize: '18px', color: 'black' }}>
                                 {product.weight}{product.unit}
                             </p>
-                            <p style={{ fontSize: '29px', color: 'black', width: '100px' }}>
+                            <p style={{ fontSize: '29px', color: 'black', width: '100%' }}>
                                 {product.price} Р
                             </p>
                         </Box>
-                        <div className="btn-container" style={{ display: 'flex' }}>
+                        <div className="btn-container" style={{ display: 'flex', alignItems: 'center', paddingTop: '32px' }}>
                             <button
                                 className={quantity > 0 ? styles.btn : styles.none}
                                 onClick={() => onRemove(product)}
@@ -171,7 +170,7 @@ const ProductModal = ({ product, onClose, quantity, onAdd, onRemove }) => (
                     В набор входит:
                 </p>
                 <ul style={{ width: '300px' }}>
-                    {product.structure.map((element, i) => (
+                    {arrTest.structure.map((element, i) => (
                         <li key={i} className={styles.li__modal}>
                             {element.name} {element.w}
                         </li>
@@ -194,73 +193,105 @@ const DetailButton = ({ onClick, isActive }) => (
 
 export const NaborMenuComponent = () => {
     const [modal, setModal] = useState(null);
-    const [dishes, setDishes] = useState([]);
-    const [categories, setCategories] = useState([]);
+    const [products, setProducts] = useState([]);
     const [cartItems, setCartItems] = useState([]);
+    const [loading, setLoading] = useState(true);
     const router = useRouter();
 
+    // Загрузка продуктов и корзины
     useEffect(() => {
         const fetchData = async () => {
             try {
-                const [dishesRes, categoriesRes] = await Promise.all([
-                    appService.getProducts(),
-                    appService.getCategories()
-                ]);
-                setDishes(dishesRes.products || []);
-                setCategories(categoriesRes.categories || []);
-            } catch (error) {
-                console.error("Error fetching data:", error);
+                // Получаем все категории
+                const categoriesRes = await appService.getCategories();
+
+                // Находим категорию "Наборы"
+                const naborCategory = categoriesRes.categories?.find(
+                    cat => cat.name.toLowerCase().includes('наборы')
+                );
+
+                if (!naborCategory) {
+                    throw new Error('Категория "Наборы" не найдена');
+                }
+
+                // Получаем продукты из категории "Наборы"
+                const productsRes = await appService.getProducts();
+                const naborProducts = productsRes.products.filter(
+                    product => product.categoryId === naborCategory.id
+                );
+
+                setProducts(naborProducts);
+
+                // Загрузка корзины с сервера
+                const cartRes = await appService.getCart();
+                setCartItems(cartRes.items || []);
+            } catch (err) {
+                console.error("Ошибка загрузки данных:", err);
+                setError(err.message || 'Ошибка загрузки данных');
+            } finally {
+                setLoading(false);
             }
         };
 
         fetchData();
     }, []);
-
-    useEffect(() => {
-        const savedCart = localStorage.getItem('cart');
-        if (savedCart) {
-            setCartItems(JSON.parse(savedCart));
-        }
-    }, []);
-
-    useEffect(() => {
-        localStorage.setItem('cart', JSON.stringify(cartItems));
-    }, [cartItems]);
-
     const handleModal = (id) => setModal(id);
     const handleClose = () => setModal(null);
 
     const getItemQuantity = (id) => {
-        const item = cartItems.find(item => item.id === id);
+        const item = cartItems.find(item => item.productId === id);
         return item ? item.quantity : 0;
     };
 
-    const addToCart = (dish) => {
-        setCartItems(prevItems => {
-            const existingItem = prevItems.find(item => item.id === dish.id);
-            return existingItem
-                ? prevItems.map(item =>
-                    item.id === dish.id
-                        ? { ...item, quantity: item.quantity + 1 }
-                        : item
-                )
-                : [...prevItems, { ...dish, quantity: 1 }];
-        });
+    const addToCart = async (product) => {
+        try {
+            const newQuantity = getItemQuantity(product.id) + 1;
+            await appService.addToCart(product.id, newQuantity);
+
+            setCartItems(prevItems => {
+                const existingItem = prevItems.find(item => item.productId === product.id);
+                return existingItem
+                    ? prevItems.map(item =>
+                        item.productId === product.id
+                            ? { ...item, quantity: newQuantity }
+                            : item
+                    )
+                    : [...prevItems, { productId: product.id, quantity: 1, product }];
+            });
+        } catch (error) {
+            console.error("Ошибка добавления в корзину:", error);
+        }
     };
 
-    const removeFromCart = (dish) => {
-        setCartItems(prevItems => {
-            const existingItem = prevItems.find(item => item.id === dish.id);
-            if (!existingItem) return prevItems;
-            return existingItem.quantity === 1
-                ? prevItems.filter(item => item.id !== dish.id)
-                : prevItems.map(item =>
-                    item.id === dish.id
-                        ? { ...item, quantity: item.quantity - 1 }
-                        : item
+    const removeFromCart = async (product) => {
+        try {
+            const currentQuantity = getItemQuantity(product.id);
+
+            if (currentQuantity <= 1) {
+                // Удаляем товар из корзины
+                await appService.removeFromCart(product.id);
+                setCartItems(prevItems => prevItems.filter(item => item.productId !== product.id));
+            } else {
+                // Уменьшаем количество
+                const newQuantity = currentQuantity - 1;
+                await appService.updateCartItem(product.id, newQuantity);
+
+                setCartItems(prevItems =>
+                    prevItems.map(item =>
+                        item.productId === product.id
+                            ? { ...item, quantity: newQuantity }
+                            : item
+                    )
                 );
-        });
+            }
+        } catch (error) {
+            console.error("Ошибка удаления из корзины:", error);
+        }
     };
+
+    if (loading) {
+        return <div>Загрузка...</div>;
+    }
 
     return (
         <Container>
@@ -278,59 +309,54 @@ export const NaborMenuComponent = () => {
                 </Link>
             </Box>
             <Box className={styles.nabor}>
-                {arrTest.map((el) => {
-                    const quantity = getItemQuantity(el.id);
-                    const isModalOpen = modal === el.id;
+                {products.map((product) => {
+                    const quantity = getItemQuantity(product.id);
+                    const isModalOpen = modal === product.id;
 
                     return (
-                        <Box key={el.id} className={styles.card}>
+                        <Box key={product.id} className={styles.card}>
                             <Image
-                                loader={() => el.image.src}
+                                loader={() => product.imageUrl}
                                 width={250}
                                 height={300}
-                                src={el.image.src}
+                                src={product.imageUrl}
                                 className={styles.img}
-                                alt='photo'
+                                alt={product.name}
                             />
                             <Box className={styles.description}>
-                                <h4 className={styles.card__title}>{el.title}</h4>
-                                <p className={styles.card__text}>{el.description}</p>
+                                <h4 className={styles.card__title}>{product.name}</h4>
+                                <p className={styles.card__text}>{product.description}</p>
                                 <Box className={styles.box__btn}>
                                     <Box>
-                                        <p className={styles.card__weight}>{el.weight}{el.unit}</p>
+                                        <p className={styles.card__weight}>{product.weight}{product.unit}</p>
                                         <p className={styles.card__price}>
-                                            {el.oldPrice !== 0 && (
-                                                <span style={{ marginRight: '10px', textDecoration: 'line-through' }}>
-                                                    {el.oldPrice} P <br />
-                                                </span>
-                                            )}
-                                            {el.price} Р
+                                            {product.price} Р
                                         </p>
                                     </Box>
                                     <div className="btn-container">
                                         <button
                                             className={quantity > 0 ? styles.btn : styles.none}
-                                            onClick={() => removeFromCart(el)}
+                                            onClick={() => removeFromCart(product)}
                                         >
                                             -
                                         </button>
                                         <button
                                             className={styles.btn}
-                                            onClick={() => addToCart(el)}
+                                            onClick={() => addToCart(product)}
                                         >
                                             {quantity > 0 ? quantity : "+"}
                                         </button>
                                     </div>
                                 </Box>
                                 <DetailButton
-                                    onClick={() => handleModal(el.id)}
+                                    onClick={() => handleModal(product.id)}
                                     isActive={isModalOpen}
                                 />
                             </Box>
 
                             {isModalOpen && (
                                 <ProductModal
-                                    product={el}
+                                    product={product}
                                     onClose={handleClose}
                                     quantity={quantity}
                                     onAdd={addToCart}

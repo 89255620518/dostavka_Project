@@ -50,18 +50,43 @@ function Products() {
     fetchData();
   }, [reloadTrigger]);
 
-  // Группируем товары по категориям
-  const groupedProducts = products.reduce((acc, product) => {
-    const categoryId = product.category?.id || 'Без категории';
-    if (!acc[categoryId]) {
-      acc[categoryId] = {
-        category: product.category || { name: 'Без категории' },
+  // Создаем структуру для всех категорий, включая пустые
+  const createCategoryGroups = () => {
+    const groups = {};
+
+    // 1. Сначала создаем группы для всех категорий
+    categories.forEach(category => {
+      groups[category.id] = {
+        category,
         products: []
       };
+    });
+
+    // 2. Добавляем товары в соответствующие категории
+    products.forEach(product => {
+      const categoryId = product.category?.id || 'uncategorized';
+      if (!groups[categoryId]) {
+        groups[categoryId] = {
+          category: product.category || { id: 'uncategorized', name: 'Без категории' },
+          products: []
+        };
+      }
+      groups[categoryId].products.push(product);
+    });
+
+    // 3. Добавляем группу для товаров без категории, если такие есть
+    const uncategorizedProducts = products.filter(p => !p.category);
+    if (uncategorizedProducts.length > 0 && !groups.uncategorized) {
+      groups.uncategorized = {
+        category: { id: 'uncategorized', name: 'Без категории' },
+        products: uncategorizedProducts
+      };
     }
-    acc[categoryId].products.push(product);
-    return acc;
-  }, {});
+
+    return groups;
+  };
+
+  const groupedProducts = createCategoryGroups();
 
   // Фильтрация по выбранной категории
   const filteredGroups = selectedCategory
@@ -87,6 +112,8 @@ function Products() {
       <Typography>{error}</Typography>
     </Box>
   );
+
+  console.log(products, 'prod')
 
   return (
     <Box sx={{ p: 3 }}>
@@ -189,21 +216,34 @@ function Products() {
 
           <Divider sx={{ mb: 2 }} />
 
-          {/* Список товаров */}
-          <Box sx={{
-            display: 'flex',
-            flexDirection: 'column',
-            flexWrap: 'wrap',
-            gap: 3
-          }}>
-            {group.products.map((product) => (
-              <Product
-                key={product.id}
-                product={product}
-                onUpdate={() => setReloadTrigger(prev => prev + 1)}
-              />
-            ))}
-          </Box>
+          {/* Список товаров или сообщение об отсутствии */}
+          {group.products.length > 0 ? (
+            <Box sx={{
+              display: 'flex',
+              flexDirection: 'column',
+              flexWrap: 'wrap',
+              gap: 3
+            }}>
+              {group.products.map((product) => (
+                <Product
+                  key={product.id}
+                  product={product}
+                  onUpdate={() => setReloadTrigger(prev => prev + 1)}
+                />
+              ))}
+            </Box>
+          ) : (
+            <Box sx={{
+              p: 3,
+              backgroundColor: 'action.hover',
+              borderRadius: 1,
+              textAlign: 'center'
+            }}>
+              <Typography variant="body1" color="text.secondary">
+                В этой категории нет товаров
+              </Typography>
+            </Box>
+          )}
         </Box>
       ))}
     </Box>

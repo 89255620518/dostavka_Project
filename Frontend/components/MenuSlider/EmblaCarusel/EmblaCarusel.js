@@ -4,13 +4,10 @@ import useEmblaCarousel from "embla-carousel-react";
 import styles from "../style.module.css";
 import Image from 'next/image';
 import Box from "@mui/material/Box";
+import appService from "../../../api/apiNode.js";
+
 
 const EmblaCarousel = ({ item, slides, reload, setReload }) => {
-  const [cartItems, setCartItems] = useState([]);
-  const [incDec, setIncDec] = useState({});
-  const [cartTotal, setCartTotal] = useState(0);
-  const [cartLength, setCartLength] = useState(0);
-
   const [viewportRef, embla] = useEmblaCarousel({
     dragFree: true,
     containScroll: "trimSnaps",
@@ -19,6 +16,8 @@ const EmblaCarousel = ({ item, slides, reload, setReload }) => {
 
   const [prevBtnEnabled, setPrevBtnEnabled] = useState(false);
   const [nextBtnEnabled, setNextBtnEnabled] = useState(false);
+  const [quantities, setQuantities] = useState({});
+  const [isLoading, setIsLoading] = useState({});
 
   // Управление каруселью
   const scrollPrev = useCallback(() => embla && embla.scrollPrev(), [embla]);
@@ -29,6 +28,26 @@ const EmblaCarousel = ({ item, slides, reload, setReload }) => {
     setPrevBtnEnabled(embla.canScrollPrev());
     setNextBtnEnabled(embla.canScrollNext());
   }, [embla]);
+
+  // Загрузка данных корзины при монтировании
+  useEffect(() => {
+    const fetchCart = async () => {
+      try {
+        const cart = await appService.getCart();
+        const quantitiesMap = {};
+
+        cart.items.forEach((item) => {
+          quantitiesMap[item.productId] = item.quantity;
+        });
+
+        setQuantities(quantitiesMap);
+      } catch (error) {
+        console.error("Ошибка при загрузке корзины:", error);
+      }
+    };
+
+    fetchCart();
+  }, [reload]);
 
   // Эффекты для карусели
   useEffect(() => {
@@ -44,45 +63,53 @@ const EmblaCarousel = ({ item, slides, reload, setReload }) => {
     }
   }, [item, embla]);
 
-  // Функции для работы с корзиной
-  const handleAddToCart = (el) => {
-    const newIncDec = { ...incDec };
-    const newCartItems = [...cartItems];
-
-    if (!newCartItems.some(item => item.id === el.id)) {
-      newCartItems.push(el);
-      newIncDec[el.id] = 1;
-    } else {
-      newIncDec[el.id] = (newIncDec[el.id] || 0) + 1;
+  // Обработчик добавления в корзину
+  const handleAddToCart = async (productId) => {
+    try {
+      setIsLoading(prev => ({ ...prev, [productId]: true }));
+      await appService.addToCart(productId);
+      setQuantities(prev => ({
+        ...prev,
+        [productId]: (prev[productId] || 0) + 1
+      }));
+      setReload(reload + 1);
+    } catch (error) {
+      console.error("Ошибка при добавлении в корзину:", error);
+    } finally {
+      setIsLoading(prev => ({ ...prev, [productId]: false }));
     }
-
-    setCartItems(newCartItems);
-    setIncDec(newIncDec);
-    setCartTotal(prev => prev + el.price);
-    setCartLength(prev => prev + 1);
-    setReload(reload + 1);
   };
 
-  const handleRemoveFromCart = (el) => {
-    const newIncDec = { ...incDec };
-    const newCartItems = [...cartItems];
+  // Обработчик удаления из корзины
+  const handleRemoveFromCart = async (productId) => {
+    try {
+      setIsLoading(prev => ({ ...prev, [productId]: true }));
 
-    if (newIncDec[el.id] > 0) {
-      newIncDec[el.id] -= 1;
-      setCartTotal(prev => prev - el.price);
-      setCartLength(prev => prev - 1);
-
-      if (newIncDec[el.id] === 0) {
-        delete newIncDec[el.id];
-        setCartItems(newCartItems.filter(item => item.id !== el.id));
+      const currentQuantity = quantities[productId] || 0;
+      if (currentQuantity <= 1) {
+        await appService.removeFromCart(productId);
+        setQuantities(prev => {
+          const newQuantities = { ...prev };
+          delete newQuantities[productId];
+          return newQuantities;
+        });
+      } else {
+        await appService.updateCartItem(productId, currentQuantity - 1);
+        setQuantities(prev => ({
+          ...prev,
+          [productId]: currentQuantity - 1
+        }));
       }
-    }
 
-    setIncDec(newIncDec);
-    setReload(reload + 1);
+      setReload(reload + 1);
+    } catch (error) {
+      console.error("Ошибка при удалении из корзины:", error);
+    } finally {
+      setIsLoading(prev => ({ ...prev, [productId]: false }));
+    }
   };
 
-  const showCartLength = (id) => incDec[id] || 0;
+  console.log(slides, 'slides');
 
   return (
     <div className={styles.embla}>
@@ -98,7 +125,7 @@ const EmblaCarousel = ({ item, slides, reload, setReload }) => {
                     width={200}
                     height={200}
                     className={styles.embla__slide__img}
-                    unoptimized={true} // Добавьте это, если изображения с локального сервера
+                    unoptimized={true}
                   />
                 </div>
                 <p className={styles.text}>{el.name}</p>
@@ -108,17 +135,21 @@ const EmblaCarousel = ({ item, slides, reload, setReload }) => {
                     <p className={styles.price}>{el.price}₽</p>
                   </div>
                   <div className={styles.btn__container}>
-                    <button
-                      className={incDec[el.id] > 0 ? styles.btn : styles.none}
-                      onClick={() => handleRemoveFromCart(el)}
-                    >
-                      -
-                    </button>
+                    {quantities[el.id] > 0 && (
+                      <button
+                        className={styles.btn}
+                        onClick={() => handleRemoveFromCart(el.id)}
+                        disabled={isLoading[el.id]}
+                      >
+                        -
+                      </button>
+                    )}
                     <button
                       className={styles.btn}
-                      onClick={() => handleAddToCart(el)}
+                      onClick={() => handleAddToCart(el.id)}
+                      disabled={isLoading[el.id]}
                     >
-                      {showCartLength(el.id) > 0 ? showCartLength(el.id) : "+"}
+                      {quantities[el.id] > 0 ? quantities[el.id] : "+"}
                     </button>
                   </div>
                 </div>

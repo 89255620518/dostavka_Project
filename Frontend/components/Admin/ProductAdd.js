@@ -27,6 +27,7 @@ function ProductAdd({ categories, onSuccess }) {
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  // const fileInputRef = useRef(null);
 
   const units = ["г", "кг", "мл", "л", "шт"];
 
@@ -83,7 +84,7 @@ function ProductAdd({ categories, onSuccess }) {
       formDataToSend.append("unit", formData.unit);
       formDataToSend.append("categoryId", formData.categoryId);
       if (formData.image) {
-        formDataToSend.append("image", formData.image);
+        formDataToSend.append('image', formData.image);
       }
 
       // Отправляем данные
@@ -145,7 +146,7 @@ function ProductAdd({ categories, onSuccess }) {
       )}
 
       {/* Превью изображения */}
-      {formData.image && (
+      {formData.imageUrl && (
         <Box sx={{ display: "flex", justifyContent: "center" }}>
           <Avatar
             src={formData.imageUrl}
