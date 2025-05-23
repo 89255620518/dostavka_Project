@@ -5,7 +5,7 @@ import {
     updateUser,
 } from "../controllers/authController.js";
 import { authenticate } from "../middlewares/authMiddleware.js";
-import express from 'express'; 
+import express from 'express';
 
 
 const router = express.Router();
@@ -34,7 +34,7 @@ router.post("/refresh", async (req, res) => {
     }
 })
 
-router.post("/update-profile", authenticate, async (req, res) => {
+router.put("/update-profile", authenticate, async (req, res) => {
     try {
         await updateUser(req, res);
     } catch (error) {

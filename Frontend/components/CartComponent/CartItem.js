@@ -1,71 +1,74 @@
-import React from 'react'
-import Box from "@mui/material/Box";
-import styles from './style.module.css'
-import CloseIcon from '@mui/icons-material/Close';
-import IconButton from "@mui/material/IconButton";
-import { useAppDispatch, useAppSelector } from "../../redux/hooks.ts";
-import { setCartIncrement, 
-         setCartDecrement, 
-         removeFromCart,
-         setCartPrice,
-         removeCartItem,
-         setCartLength,
-         reduceCartLength,
-         clearCartLength } from './cartSlice'
-import Image from 'next/image'
+import React from 'react';
+import {
+  Box,
+  IconButton,
+  Typography,
+  Button
+} from "@mui/material";
+import RemoveIcon from '@mui/icons-material/Remove';
+import AddIcon from '@mui/icons-material/Add';
+import DeleteIcon from '@mui/icons-material/Delete';
+import styles from "./style.module.css";
+import { useDispatch } from "react-redux";
 
-const CartItem = ({ id, src, name, title, price }) => {
-    const dispatch = useAppDispatch()
-    const counter = useAppSelector(state => state.cart.cartIncDec[id] || 1 )
+const CartItem = ({ dish, count, onUpdate, onRemove }) => {
+  const dispatch = useDispatch();
 
-    return (
-        <Box className={styles.box} id={id}>
-            <Image
-                width={80}
-                height={80}
-                loader={() => "https://api.pominkizal.ru" + src}
-                src={"https://api.pominkizal.ru" + src}
-                className={styles.image}
-                alt='photo'/>
-            <h4 className={styles.title}>{name ? name : title}</h4>
-            <Box className={styles.box__counter}>
-                <button className={styles.btn__inc}
-                onClick={counter > 1 ? () => {
-                    dispatch(setCartDecrement(id))
-                    dispatch(removeCartItem(price))
-                    dispatch(reduceCartLength())
-                } : null}>-</button>
-                {counter}
-                <button className={styles.btn__inc} 
-                onClick={() => {
-                    dispatch(setCartIncrement(id))
-                    dispatch(setCartPrice({ payload: {id, price, name} }))
-                    dispatch(setCartLength())
-                }}>+</button>
-            </Box>
-            <h4 className={styles.btn__price}>{counter * price} р</h4>
-            <IconButton style={{
-                width: '20px',
-                height: '20px',
-                border: '2px solid #fff',
-                color: '#fff',
-                borderRadius: '50%',
-                padding: '5px',
-            }}
-                onClick={() => {
-                    dispatch(removeFromCart({ payload: {id, price} }))
-                    dispatch(clearCartLength(id))
-                }}
-            >
-                <CloseIcon sx={{
-                    width: '10px',
-                    height: '10px',
-                    color: '#fff',
-                }}
-                />
-            </IconButton>
-        </Box>
-    )
-}
+  const handleIncrement = () => {
+    onUpdate(dish.id, count + 1);
+  };
 
-export default CartItem
+  const handleDecrement = () => {
+    if (count > 1) {
+      onUpdate(dish.id, count - 1);
+    } else {
+      onRemove(dish.id);
+    }
+  };
+
+  const handleRemove = () => {
+    onRemove(dish.id);
+  };
+
+  return (
+    <Box className={styles.box}>
+      <img src={dish.imageUrl} alt={dish.name} className={styles.image} />
+      <div>
+        <h4 className={styles.title}>{dish.name}</h4>
+        <span className={styles.weight}>{dish.weight}{dish.unit}</span>
+        <span className={styles.price}>{dish.price} ₽</span>
+      </div>
+      <Box className={styles.box__counter}>
+        <IconButton 
+          aria-label="reduce" 
+          onClick={handleDecrement}
+          className={styles.counter__btn}
+        >
+          <RemoveIcon />
+        </IconButton>
+        <Typography variant="body1" className={styles.count}>
+          {count}
+        </Typography>
+        <IconButton 
+          aria-label="increase" 
+          onClick={handleIncrement}
+          className={styles.counter__btn}
+        >
+          <AddIcon />
+        </IconButton>
+      </Box>
+      <Typography variant="h6" className={styles.total}>
+        {dish.price * count} ₽
+      </Typography>
+      <IconButton 
+        aria-label="delete" 
+        onClick={handleRemove}
+        className={styles.delete__btn}
+      >
+        <DeleteIcon />
+      </IconButton>
+    </Box>
+  );
+};
+
+export default CartItem;

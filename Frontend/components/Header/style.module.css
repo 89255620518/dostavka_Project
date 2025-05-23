@@ -21,6 +21,9 @@
     margin-left: -10px;
     padding: 1px 0 52px 0;
 }
+.hover {
+    font-size: 23px;
+}
 .logo {
     background-image: url("../../public/icons/Logo.svg");
     width: 465px;

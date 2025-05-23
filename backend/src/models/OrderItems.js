@@ -1,18 +1,13 @@
 import { Model, DataTypes } from "sequelize";
 
 class OrderItem extends Model {
-    constructor() {
-        this.id = undefined;
-        this.orderId = undefined;
-        this.productId = undefined;
-        this.name = undefined;
-        this.quantity = undefined;
-        this.price = undefined;
-        this.total = undefined;
-        this.created_at = undefined;
-        this.updated_at = undefined;
+    static associate(models) {
+        OrderItem.belongsTo(models.Order, {
+            foreignKey: "orderId",
+            as: "order",
+            onDelete: "CASCADE" // Каскадное удаление
+        });
     }
-
 }
 
 const initializeOrderItemModel = (sequelize) => {

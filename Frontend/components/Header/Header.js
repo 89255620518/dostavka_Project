@@ -94,7 +94,7 @@ const Header = () => {
             color: '#fff',
             textDecoration: 'none',
             margin: '0 15px',
-            fontSize: '16px',
+            fontSize: '23px',
             fontWeight: '400',
             cursor: 'pointer'
         },
@@ -110,7 +110,7 @@ const Header = () => {
             color: '#fff',
             textDecoration: 'none',
             margin: '0 15px',
-            fontSize: '16px',
+            fontSize: '23px',
             fontWeight: '400',
             cursor: 'pointer',
             whiteSpace: 'nowrap'
@@ -119,7 +119,7 @@ const Header = () => {
             color: '#fff',
             textDecoration: 'none',
             margin: '0 15px',
-            fontSize: '16px',
+            fontSize: '23px',
             fontWeight: '600',
             cursor: 'pointer',
             whiteSpace: 'nowrap'

@@ -1,14 +1,13 @@
 import axios from 'axios';
-import { Buffer } from 'buffer';
-import { Op, Sequelize } from 'sequelize';
-import { createRequire } from 'module';
 import { Order } from '../models/Orders.js';
 import { OrderItem } from '../models/OrderItems.js';
+import { createRequire } from "module";
 import { User } from '../models/Users.js';
-import { authenticate } from '../middlewares/authMiddleware.js'
+import { sendEmail } from '../utils/sendEmain.js';
+import { Op } from 'sequelize';
 
-const require = createRequire(import.meta.url);
-const { sequelize } = require("../config/config.cjs");
+const requires = createRequire(import.meta.url);
+const { sequelize } = requires("../config/config.cjs");
 
 const PAYKEEPER_URL = "https://tyteda-1.server.paykeeper.ru";
 const PAYKEEPER_USER = "admin";
@@ -48,10 +47,10 @@ class PaymentStatusChecker {
         where: {
           status: ['pending', 'processing_payment'],
           paykeeperId: { [Op.not]: null },
-          created_at: { [Op.gte]: Sequelize.literal(`NOW() - INTERVAL '24 HOURS'`) }
+          createdAt: { [Op.gte]: Sequelize.literal(`NOW() - INTERVAL '24 HOURS'`) }
         },
         limit: 100,
-        order: [['created_at', 'ASC']]
+        order: [['createdAt', 'ASC']]
       });
 
       console.log(`Найдено ${pendingOrders.length} заказов для проверки статуса`);
@@ -125,6 +124,7 @@ class PaymentStatusChecker {
 
 export class OrderController {
   constructor() {
+    this.paymentStatusChecker = PaymentStatusChecker;
     this.paymentStatusChecker = new PaymentStatusChecker();
     this.paymentStatusChecker.start();
   }
@@ -135,7 +135,6 @@ export class OrderController {
       const { cart, deliveryAddress, deliveryTime, totalAmount, deliveryCost = 0 } = req.body;
       const userId = req.user.id;
 
-      // Валидация данных
       if (!cart || !Array.isArray(cart) || !deliveryAddress || !deliveryTime || !totalAmount) {
         await transaction.rollback();
         return res.status(400).json({ error: 'Недостаточно данных для заказа' });
@@ -147,94 +146,81 @@ export class OrderController {
         return res.status(404).json({ error: 'Пользователь не найден' });
       }
 
-      // Проверка суммы
       const calculatedTotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0) + deliveryCost;
       if (Math.abs(calculatedTotal - totalAmount) > 0.01) {
         await transaction.rollback();
         return res.status(400).json({ error: 'Неверная итоговая сумма' });
       }
 
-      // Проверка даты доставки
       if (new Date(deliveryTime) < new Date()) {
         await transaction.rollback();
         return res.status(400).json({ error: 'Некорректная дата доставки' });
       }
 
-      try {
-        // Создаем заказ
-        const order = await Order.create({
-          userId,
-          totalAmount,
-          deliveryAddress,
-          deliveryTime: new Date(deliveryTime),
-          deliveryCost,
-          status: 'pending',
-          paykeeperId: null,
-        }, { transaction });
+      const order = await Order.create({
+        userId,
+        totalAmount,
+        deliveryAddress,
+        deliveryTime: new Date(deliveryTime),
+        deliveryCost,
+        status: 'pending',
+        paykeeper_id: null,
+      }, { transaction });
 
-        // Создаем элементы заказа
-        const orderItemsData = cart.map(item => ({
-          orderId: order.id,
-          productId: item.productId,
+      const orderItemsData = cart.map(item => ({
+        orderId: order.id,
+        productId: item.productId,
+        name: item.name,
+        quantity: item.quantity,
+        price: item.price,
+        total: item.price * item.quantity,
+      }));
+
+      const createdItems = await OrderItem.bulkCreate(orderItemsData, {
+        transaction,
+        returning: true
+      });
+
+      const orderDetails = {
+        firstName: user.firstName || 'Не указано',
+        lastName: user.lastName || 'Не указано',
+        phone: user.phoneNumber || 'Не указан',
+        email: user.email,
+        deliveryDate: new Date(deliveryTime).toLocaleDateString(),
+        deliveryTime: new Date(deliveryTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        deliveryAddress,
+        orders: cart.map(item => ({
           name: item.name,
           quantity: item.quantity,
           price: item.price,
-          total: item.price * item.quantity,
-        }));
+        })),
+        totalAmount,
+        comment: req.body.comment,
+        status: 'pending'
+      };
 
-        const createdItems = await OrderItem.bulkCreate(orderItemsData, {
-          transaction,
-          returning: true
-        });
+      await sendEmail(orderDetails);
+      await transaction.commit();
 
-        const orderDetails = {
-          firstName: user.firstName || 'Не указано',
-          lastName: user.lastName || 'Не указано',
-          phone: user.phoneNumber || 'Не указан',
-          email: user.email,
-          deliveryDate: new Date(deliveryTime).toLocaleDateString(),
-          deliveryTime: new Date(deliveryTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          deliveryAddress,
-          orders: cart.map(item => ({
-            name: item.name,
-            quantity: item.quantity,
-            price: item.price,
-          })),
-          totalAmount,
-          comment: req.body.comment,
-          status: 'pending'
-        };
+      const response = {
+        ...order.get({ plain: true }),
+        items: createdItems,
+        paykeeperId: order.paykeeperId ?? null,
+      };
 
-        await sendEmail(orderDetails);
-
-        await transaction.commit();
-
-        // Формируем ответ без paymentLink
-        const response = {
-          ...order.get({ plain: true }),
-          items: createdItems,
-          paykeeperId: order.paykeeperId ?? null,
-        };
-
-        res.status(201).json(response);
-      } catch (error) {
-        await transaction.rollback();
-        throw error;
-      }
+      res.status(201).json(response);
     } catch (error) {
       await transaction.rollback();
-      if (error instanceof Error) {
-        res.status(500).json({ error: error.message });
-      } else {
-        res.status(500).json({ error: 'Ошибка при создании заказа' });
-      }
+      console.error('Error creating order:', error);
+      res.status(500).json({
+        error: error instanceof Error ? error.message : 'Ошибка при создании заказа'
+      });
     }
   }
 
   async getOrders(req, res) {
     try {
       const userId = req.user.id;
-
       const orders = await Order.findAll({
         where: { userId },
         include: [{
@@ -244,14 +230,12 @@ export class OrderController {
         }],
         order: [['created_at', 'DESC']]
       });
-
       res.status(200).json(orders);
     } catch (error) {
-      if (error instanceof Error) {
-        res.status(500).json({ error: error.message });
-      } else {
-        res.status(500).json({ error: 'Ошибка при получении заказов' });
-      }
+      console.error('Error getting orders:', error);
+      res.status(500).json({
+        error: error instanceof Error ? error.message : 'Ошибка при получении заказов'
+      });
     }
   }
 
@@ -275,11 +259,10 @@ export class OrderController {
 
       res.status(200).json(order);
     } catch (error) {
-      if (error instanceof Error) {
-        res.status(500).json({ error: error.message });
-      } else {
-        res.status(500).json({ error: 'Ошибка при получении заказа' });
-      }
+      console.error('Error getting order:', error);
+      res.status(500).json({
+        error: error instanceof Error ? error.message : 'Ошибка при получении заказа'
+      });
     }
   }
 
@@ -304,11 +287,10 @@ export class OrderController {
 
       res.status(200).json({ message: 'Статус заказа обновлен' });
     } catch (error) {
-      if (error instanceof Error) {
-        res.status(500).json({ error: error.message });
-      } else {
-        res.status(500).json({ error: 'Ошибка при обновлении заказа' });
-      }
+      console.error('Error updating order status:', error);
+      res.status(500).json({
+        error: error instanceof Error ? error.message : 'Ошибка при обновлении заказа'
+      });
     }
   }
 
@@ -333,11 +315,10 @@ export class OrderController {
 
       res.status(200).json({ message: 'Заказ удален' });
     } catch (error) {
-      if (error instanceof Error) {
-        res.status(500).json({ error: error.message });
-      } else {
-        res.status(500).json({ error: 'Ошибка при удалении заказа' });
-      }
+      console.error('Error deleting order:', error);
+      res.status(500).json({
+        error: error instanceof Error ? error.message : 'Ошибка при удалении заказа'
+      });
     }
   }
 
@@ -346,26 +327,21 @@ export class OrderController {
       const { orderId, amount, description, clientEmail, clientPhone } = req.body;
       const userId = req.user.id;
 
-      console.log('Starting payment generation for order:', orderId);
-
-      // 1. Валидация входных данных
       if (!orderId || !amount || !description || !clientEmail) {
-        console.error('Missing required fields:', { orderId, amount, description, clientEmail });
-        return res.status(400).json({ error: 'Необходимы все обязательные поля: orderId, amount, description, clientEmail' });
+        return res.status(400).json({
+          error: 'Необходимы все обязательные поля: orderId, amount, description, clientEmail'
+        });
       }
 
-      // 2. Поиск заказа
       const order = await Order.findOne({
         where: { id: orderId, userId },
         include: [{ model: OrderItem, as: 'items' }]
       });
 
       if (!order) {
-        console.error(`Order not found (orderId: ${orderId}, userId: ${userId})`);
         return res.status(404).json({ error: 'Заказ не найден' });
       }
 
-      // 3. Проверка статуса заказа
       if (order.status !== 'pending') {
         console.error(`Order already has status: ${order.status}`);
         return res.status(400).json({
@@ -373,17 +349,13 @@ export class OrderController {
         });
       }
 
-      // 4. Проверка суммы
       const amountDifference = Math.abs(Number(order.totalAmount) - Number(amount));
       if (amountDifference > 0.01) {
-        console.error(`Amount mismatch. Order: ${order.totalAmount}, Provided: ${amount}`);
         return res.status(400).json({
           error: `Несоответствие суммы. Ожидается: ${order.totalAmount}`
         });
       }
 
-      // 5. Генерация платежной ссылки
-      console.log('Generating payment link for order:', order.id);
       const { paymentLink, invoiceId } = await this.generatePaymentLink(
         order.id,
         Number(order.totalAmount),
@@ -393,7 +365,6 @@ export class OrderController {
         clientPhone
       );
 
-      // 6. Обновление статуса заказа
       await Order.update(
         {
           paykeeperId: invoiceId,
@@ -408,12 +379,10 @@ export class OrderController {
     } catch (error) {
       console.error('Payment generation failed:', error);
 
-      // Определение кода ошибки
       const statusCode = axios.isAxiosError(error)
         ? (error.response?.status || 502)
         : 500;
 
-      // Формирование сообщения об ошибке
       let errorMessage = 'Неизвестная ошибка платежной системы';
       if (error instanceof Error) {
         errorMessage = error.message;
@@ -435,28 +404,23 @@ export class OrderController {
     clientEmail,
     clientPhone
   ) {
-    // 1. Проверка конфигурации
     if (!PAYKEEPER_URL || !PAYKEEPER_USER || !PAYKEEPER_PASSWORD) {
       throw new Error('Paykeeper credentials not configured');
     }
 
-    console.log('Starting payment generation for order:', orderId);
-
     try {
-      // 2. Получение данных пользователя
       const user = await User.findByPk(userId);
       if (!user) {
         throw new Error(`User ${userId} not found`);
       }
 
-      // 3. Подготовка заголовков с Basic Auth
       const base64Auth = Buffer.from(`${PAYKEEPER_USER}:${PAYKEEPER_PASSWORD}`).toString('base64');
       const headers = {
         'Content-Type': 'application/x-www-form-urlencoded',
         'Authorization': `Basic ${base64Auth}`
       };
 
-      // 4. Получение токена
+      // Получаем токен
       const tokenUrl = `${PAYKEEPER_URL}/info/settings/token/`;
       console.log('Requesting token from:', tokenUrl);
 
@@ -466,7 +430,7 @@ export class OrderController {
       }
       const token = tokenResponse.data.token;
 
-      // 5. Подготовка данных платежа
+      // Формируем данные для платежа
       const paymentData = new URLSearchParams();
       paymentData.append('pay_amount', amount.toFixed(2));
       paymentData.append('orderid', orderId.toString());
@@ -474,7 +438,6 @@ export class OrderController {
       paymentData.append('client_email', clientEmail);
       paymentData.append('token', token);
 
-      // Добавление дополнительных полей
       if (user.firstName && user.lastName) {
         paymentData.append('clientid', `${user.lastName} ${user.firstName}`);
       }
@@ -486,7 +449,7 @@ export class OrderController {
         }
       }
 
-      // 6. Создание инвойса
+      // Создаем инвойс
       const invoiceUrl = `${PAYKEEPER_URL}/change/invoice/preview/`;
       console.log('Creating invoice at:', invoiceUrl);
 
@@ -496,13 +459,11 @@ export class OrderController {
         { headers, timeout: 10000 }
       );
 
-      // 7. Проверка ответа
       if (!invoiceResponse.data?.invoice_id) {
         console.error('Invalid Paykeeper response:', invoiceResponse.data);
         throw new Error('Invoice ID not received from Paykeeper');
       }
 
-      // 8. Формирование ссылки на оплату
       const paymentUrl = `${PAYKEEPER_URL}/bill/${invoiceResponse.data.invoice_id}/`;
       console.log('Payment URL generated:', paymentUrl);
 
@@ -550,12 +511,12 @@ export class OrderController {
       const order = await Order.findByPk(orderid, {
         include: [{ model: OrderItem, as: 'items' }]
       });
-
       if (!order) {
         console.error(`Order not found: ${orderid}`);
         return res.status(404).json({ error: 'Заказ не найден' });
       }
 
+      // Проверяем сумму с учетом возможного округления
       const amountDifference = Math.abs(Number(order.totalAmount) - Number(sum));
       if (amountDifference > 0.01) {
         console.error(`Amount mismatch. Order: ${order.totalAmount}, Payment: ${sum}`);
@@ -566,6 +527,7 @@ export class OrderController {
         return res.status(400).json({ error: 'Несоответствие суммы платежа' });
       }
 
+      // Обновляем статус на основе верифицированных данных
       const statusMap = {
         'paid': 'paid',
         'failed': 'failed',
@@ -585,7 +547,7 @@ export class OrderController {
         { where: { id: orderid } }
       );
 
-      console.log(`Order ${orderid} updated to status ${orderStatus}`);
+      console.log(`Order ${orderid} updated to status ${orderStatus} (verified)`);
       return res.status(200).json({ success: true });
 
     } catch (error) {
@@ -601,10 +563,9 @@ export class OrderController {
       const { id } = req.params;
       const userId = req.user.id;
 
-      // 1. Получаем заказ с проверкой принадлежности пользователю
       const order = await Order.findOne({
         where: { id, userId },
-        include: [{ model: OrderItem, as: 'items' }]
+        attributes: ['id', 'status', 'paykeeperId', 'totalAmount']
       });
 
       if (!order) {
@@ -615,14 +576,13 @@ export class OrderController {
         return res.status(400).json({ error: 'Платеж не инициирован' });
       }
 
-      // 2. Настройка запроса к Paykeeper
+      // Используем наш проверенный метод
       const base64Auth = Buffer.from(`${PAYKEEPER_USER}:${PAYKEEPER_PASSWORD}`).toString('base64');
       const headers = {
         'Authorization': `Basic ${base64Auth}`,
         'Accept': 'application/json'
       };
 
-      // 3. Запрос статуса платежа
       const response = await axios.get(
         `${PAYKEEPER_URL}/info/invoice/byid/?id=${order.paykeeperId}`,
         {
@@ -648,7 +608,6 @@ export class OrderController {
 
       const paymentData = response.data;
 
-      // 4. Безопасное преобразование статуса
       const statusMap = {
         'paid': 'paid',
         'failed': 'failed',
@@ -660,7 +619,6 @@ export class OrderController {
       const normalizedStatus = paymentData.status.toLowerCase();
       const paymentStatus = statusMap[normalizedStatus] || 'failed';
 
-      // 5. Формирование ответа
       const result = {
         orderId: order.id,
         status: paymentStatus,
@@ -674,7 +632,6 @@ export class OrderController {
         lastChecked: new Date().toISOString()
       };
 
-      // 6. Обновление статуса заказа при необходимости
       if (paymentStatus !== order.status) {
         await Order.update(
           {
@@ -691,17 +648,9 @@ export class OrderController {
 
     } catch (error) {
       console.error('Ошибка проверки статуса платежа:', error);
-
-      // Обработка различных типов ошибок
-      if (axios.isAxiosError(error)) {
-        return res.status(502).json({
-          error: 'Ошибка соединения с платежной системой',
-          details: error.response?.data || error.message
-        });
-      }
-
       return res.status(500).json({
-        error: error instanceof Error ? error.message : 'Неизвестная ошибка'
+        error: 'Ошибка при проверке статуса платежа',
+        details: error instanceof Error ? error.message : undefined
       });
     }
   }

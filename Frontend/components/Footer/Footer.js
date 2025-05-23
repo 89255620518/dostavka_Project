@@ -60,10 +60,16 @@ function Footer() {
               <div className={styles.footer__info_item_geo}>
                 <Image src={Geol} alt="svg" width={20} height={20} />
                 <p className={styles.footer__info_item_geo_text}>
-                  г. Москва, ул. Сталеваров, д. 14, корпус 1
+                  г. Москва, ул. Салтыковская, д. 49
                 </p>
               </div>
 
+              <div className={styles.footer__info_item_contacts}>
+                <div className={styles.footer__info_item_contacts_tel}>
+                  <Image src={tel} alt="svg" width={20} height={20} />
+                  <Link href="tel:+7(968)091-55-54" className={styles.link}>+7 (968) 091-55-54</Link>
+                </div>
+              </div>
               <div className={styles.footer__info_item_contacts}>
                 <div className={styles.footer__info_item_contacts_tel}>
                   <Image src={tel} alt="svg" width={20} height={20} />
@@ -81,23 +87,6 @@ function Footer() {
                   <span className={styles.link}>
                     info@tyteda.ru
                   </span>
-                </Link>
-              </div>
-
-              <div className={styles.footer__info_item_mail}>
-                <Link
-                  href="https://yandex.ru/maps/org/tut_yeda/176226062884/reviews/?ll=38.874756%2C55.531232&z=7"
-                  target="_blank"
-                  rel="noreferrer"
-                  className={styles.link}
-                >
-                  <iframe
-                    src="https://yandex.ru/sprav/widget/rating-badge/176226062884?type=rating"
-                    width="150"
-                    height="50"
-                    frameBorder="0"
-                    title="Yandex Rating"
-                  ></iframe>
                 </Link>
               </div>
 
@@ -138,12 +127,12 @@ function Footer() {
                 {[
                   { href: "https://frantsuz-club.ru/", img: img2, alt: "Frantsuz Club" },
                   { href: "https://шашландия.рф/", img: img1, alt: "Shashlandia" },
-                  { href: "https://reiting.moscow/", img: Logo, alt: "Reiting", className: styles.footer__info_port_imgs_imgW },
-                  { href: "http://frantsuz-shop.ru/", img: bill, alt: "Frantsuz Shop" },
-                  { href: "https://poyuvsegda.ru/", img: img9, alt: "Poyuvsegda" },
-                  { href: "https://comicadze.ru/", img: img5, alt: "Comicadze" },
+                  { href: "https://reiting.moscow/", img: Logo, alt: "Reiting", className: styles.footer__info_port_imgs_imgR },
+                  { href: "http://frantsuz-shop.ru/", img: bill, alt: "Frantsuz Shop", className: styles.footer__info_port_imgs_imgH },
+                  { href: "https://poyuvsegda.ru/", img: img9, alt: "Poyuvsegda", className: styles.footer__info_port_imgs_imgH },
+                  { href: "https://comicadze.ru/", img: img5, alt: "Comicadze", className: styles.footer__info_port_imgs_imgH },
                   { href: "https://wetop.ru/", img: img4, alt: "WeTop" },
-                  { href: "https://tyteda.ru/", img: img10, alt: "Pominki", className: styles.footer__info_port_imgs_imgW },
+                  { href: "https://tyteda.ru/", img: img10, alt: "Pominki" },
                   { href: "https://frantsuz.ru/", img: img3, alt: "Frantsuz" },
                   { href: "https://dali-khinkali.ru/", img: dal, alt: "Dali Khinkali", className: styles.footer__info_port_imgs_imgW },
                   { href: "https://corp-pitanie.tyteda.ru/", img: img8, alt: "Corp Pitanie", className: styles.footer__info_port_imgs_imgW },

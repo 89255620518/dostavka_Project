@@ -179,6 +179,51 @@ const CabinetPage = () => {
         loadOrders();
     }, []);
 
+    useEffect(() => {
+        if (state.orders.length === 0) return;
+
+        const pendingOrders = state.orders.filter(order =>
+            ['pending', 'processing_payment'].includes(order.status)
+        );
+
+        if (pendingOrders.length === 0) return;
+
+        const checkStatuses = async () => {
+            try {
+                const updates = await Promise.all(
+                    pendingOrders.map(async (order) => {
+                        try {
+                            const statusData = await appService.checkPaymentStatus(order.id);
+                            return { orderId: order.id, status: statusData.status };
+                        } catch (error) {
+                            console.error(`Error checking status for order ${order.id}:`, error);
+                            return null;
+                        }
+                    })
+                );
+
+                const successfulUpdates = updates.filter(Boolean);
+
+                if (successfulUpdates.length > 0) {
+                    setState(prev => ({
+                        ...prev,
+                        orders: prev.orders.map(order => {
+                            const update = successfulUpdates.find(u => u.orderId === order.id);
+                            return update ? { ...order, status: update.status } : order;
+                        })
+                    }));
+                }
+            } catch (error) {
+                console.error('Error checking payment statuses:', error);
+            }
+        };
+
+        const intervalId = setInterval(checkStatuses, 30000);
+        checkStatuses();
+
+        return () => clearInterval(intervalId);
+    }, [state.orders]);
+
     // Рендер модального окна деталей заказа
     const renderOrderDetailsModal = useCallback(() => {
         if (!state.selectedOrder) return null;
@@ -316,7 +361,7 @@ const CabinetPage = () => {
 
                 {/* История заказов */}
                 <Box>
-                    <Typography variant="h5" textAlign="center" sx={{ mb: 4 }}>
+                    <Typography variant="h5" textAlign="center" sx={{ mb: 4, color: '#ffffff' }}>
                         История заказов
                     </Typography>
 

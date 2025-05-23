@@ -242,11 +242,12 @@
     }
     .cardTitle {
         margin-bottom: 15px!important;
-        font-size: 32px!important;
+        font-size: 26px!important;
         margin-top: 15px!important;
     }
     .cardText {
-        margin: 0
+        margin: 0;
+        font-size: 14px !important;
     }
 }
 

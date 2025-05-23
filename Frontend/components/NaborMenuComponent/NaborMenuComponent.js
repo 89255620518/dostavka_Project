@@ -97,89 +97,93 @@ const arrTest = [
     },
 ];
 
-const ProductModal = ({ product, onClose, quantity, onAdd, onRemove }) => (
-    <Modal
-        open={true}
-        onClose={onClose}
-        aria-labelledby="modal-modal-title"
-        aria-describedby="modal-modal-description"
-    >
-        <Box sx={{
-            position: 'absolute',
-            top: '50%',
-            left: '50%',
-            transform: 'translate(-50%, -50%)',
-            height: 500,
-            backgroundColor: '#b8b8b8',
-            border: '2px solid #000',
-            boxShadow: 24,
-            p: 4,
-            borderRadius: '20px',
-            display: 'flex',
-            justifyContent: 'space-between'
-        }}
-            className={styles.modal__box}
+const ProductModal = ({ product, matchedProduct, onClose, quantity, onAdd, onRemove }) => (
+
+        <Modal
+            open={true}
+            onClose={onClose}
+            aria-labelledby="modal-modal-title"
+            aria-describedby="modal-modal-description"
         >
-            <Box sx={{ display: 'flex' }} className={styles.box__img}>
-                <Image
-                    loader={() => product.imageUrl}
-                    width={300}
-                    height={300}
-                    alt='photo'
-                    src={product.imageUrl}
-                    className={styles.img}
-                />
-                <Box sx={{ margin: { md: '0 0 0 50px', xs: '0' } }}>
-                    <h4 style={{ fontSize: '35px', color: 'black', textAlign: 'left' }}>
-                        {product.name}
-                    </h4>
-                    <p style={{ fontSize: '17px', color: 'black', textAlign: 'left' }}>
-                        {product.description}
-                    </p>
-                    <Box sx={{ display: 'flex' }}>
-                        <Box sx={{ marginRight: '50px' }}>
-                            <p style={{ fontSize: '18px', color: 'black' }}>
-                                {product.weight}{product.unit}
-                            </p>
-                            <p style={{ fontSize: '29px', color: 'black', width: '100%' }}>
-                                {product.price} Р
-                            </p>
+            <Box sx={{
+                position: 'absolute',
+                top: '50%',
+                left: '50%',
+                transform: 'translate(-50%, -50%)',
+                height: 500,
+                backgroundColor: '#b8b8b8',
+                border: '2px solid #000',
+                boxShadow: 24,
+                p: 4,
+                borderRadius: '20px',
+                display: 'flex',
+                justifyContent: 'space-between'
+            }}
+                className={styles.modal__box}
+            >
+                <Box sx={{ display: 'flex' }} className={styles.box__img}>
+                    <Image
+                        loader={() => product.imageUrl}
+                        width={300}
+                        height={300}
+                        alt='photo'
+                        src={product.imageUrl}
+                        className={styles.img}
+                    />
+                    <Box sx={{ margin: { md: '0 0 0 50px', xs: '0' } }}>
+                        <h4 style={{ fontSize: '35px', color: 'black', textAlign: 'left' }}>
+                            {product.name}
+                        </h4>
+                        <p style={{ fontSize: '17px', color: 'black', textAlign: 'left' }}>
+                            {product.description}
+                        </p>
+                        <Box sx={{ display: 'flex' }}>
+                            <Box sx={{ marginRight: '50px' }}>
+                                <p style={{ fontSize: '18px', color: 'black' }}>
+                                    {product.weight}{product.unit}
+                                </p>
+                                <p style={{ fontSize: '29px', color: 'black', width: '100%' }}>
+                                    {product.price} Р
+                                </p>
+                            </Box>
+                            <div className="btn-container" style={{ display: 'flex', alignItems: 'center', paddingTop: '32px' }}>
+                                <button
+                                    className={quantity > 0 ? styles.btn : styles.none}
+                                    onClick={() => onRemove(product)}
+                                >
+                                    -
+                                </button>
+                                <button
+                                    className={styles.btn}
+                                    onClick={() => onAdd(product)}
+                                >
+                                    {quantity > 0 ? quantity : "+"}
+                                </button>
+                            </div>
                         </Box>
-                        <div className="btn-container" style={{ display: 'flex', alignItems: 'center', paddingTop: '32px' }}>
-                            <button
-                                className={quantity > 0 ? styles.btn : styles.none}
-                                onClick={() => onRemove(product)}
-                            >
-                                -
-                            </button>
-                            <button
-                                className={styles.btn}
-                                onClick={() => onAdd(product)}
-                            >
-                                {quantity > 0 ? quantity : "+"}
-                            </button>
-                        </div>
                     </Box>
                 </Box>
-            </Box>
-            <Box sx={{
-                overflow: 'auto',
-                marginLeft: { md: '50px', xs: '0' },
-            }} className={styles.box__nabor}>
-                <p id="modal-modal-title" style={{ fontSize: '1.7rem', marginBottom: '15px' }}>
-                    В набор входит:
-                </p>
-                <ul style={{ width: '300px' }}>
-                    {arrTest.structure.map((element, i) => (
-                        <li key={i} className={styles.li__modal}>
+                {matchedProduct && matchedProduct.structure && (
+                    <Box sx={{
+                        overflow: 'auto',
+                        marginLeft: { md: '50px', xs: '0' },
+                    }} className={styles.box__nabor}>
+                        <p id="modal-modal-title" style={{ fontSize: '1.7rem', marginBottom: '15px' }}>
+                        В набор входит:
+                        </p>
+                        <ul style={{ width: '300px' }}>
+                        {matchedProduct.structure.map((element, i) => (
+                            <li key={i} className={styles.li__modal}>
                             {element.name} {element.w}
-                        </li>
-                    ))}
-                </ul>
+                            </li>
+                        ))}
+                        </ul>
+                    </Box>
+                )}
             </Box>
-        </Box>
-    </Modal>
-);
+        </Modal>
+    );
+
 
 const DetailButton = ({ onClick, isActive }) => (
     <button
@@ -245,8 +249,8 @@ export const NaborMenuComponent = () => {
 
     const addToCart = async (product) => {
         try {
+            await appService.addToCart(product.id);
             const newQuantity = getItemQuantity(product.id) + 1;
-            await appService.addToCart(product.id, newQuantity);
 
             setCartItems(prevItems => {
                 const existingItem = prevItems.find(item => item.productId === product.id);
@@ -357,6 +361,7 @@ export const NaborMenuComponent = () => {
                             {isModalOpen && (
                                 <ProductModal
                                     product={product}
+                                    matchedProduct={arrTest.find(item => item.name === product.name)}
                                     onClose={handleClose}
                                     quantity={quantity}
                                     onAdd={addToCart}

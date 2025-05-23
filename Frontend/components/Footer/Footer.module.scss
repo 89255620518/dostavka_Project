@@ -46,7 +46,7 @@
                 justify-content: flex-start;
             }
 
-            @media (min-width: 651px) and (max-width: 1100px) {
+            @media (min-width: 651px) and (max-width: 1300px) {
                 flex-direction: column;
                 gap: 40px;
                 align-items: center;
@@ -57,6 +57,7 @@
             display: flex;
             justify-content: space-between;
             gap: 40px;
+            padding-bottom: 90px;
             margin: 0;
             margin-top: 150px !important;
 
@@ -134,7 +135,7 @@
                     align-items: left;
                     font-style: normal;
                     font-weight: 600;
-                    font-size: 18px;
+                    font-size: 23px;
                     line-height: 28px;
                     text-align: center;
                     color: #ffffff;
@@ -142,7 +143,7 @@
                     margin-top: 50px;
 
                     @media (max-width: 500px) {
-                        font-size: 12px;
+                        font-size: 14px;
                     }
                 }
 
@@ -174,7 +175,7 @@
                         & a {
                             font-style: normal;
                             font-weight: 400;
-                            font-size: 18px;
+                            font-size: 23px;
                             line-height: 28px;
                             color: #fff;
                             text-decoration: none;
@@ -185,7 +186,7 @@
                             }
 
                             @media (max-width:500px) {
-                                font-size: 12px;
+                                font-size: 14px;
                             }
                         }
                     }
@@ -267,7 +268,7 @@
                     &_text {
                         font-style: normal;
                         font-weight: 400;
-                        font-size: 18px;
+                        font-size: 23px;
                         line-height: 140%;
                         text-align: center;
                         color: #ffffff;
@@ -275,7 +276,7 @@
                         flex-wrap: wrap;
 
                         @media (max-width: 500px) {
-                            font-size: 12px;
+                            font-size: 14px;
                         }
                     }
                 }
@@ -303,68 +304,61 @@
 
             &_port {
                 display: flex;
-                align-items: flex-start;
-                justify-content: baseline !important;
                 flex-direction: column;
-                flex-wrap: wrap;
-                width: 100%;
-                display: flex;
                 align-items: center;
-
-                margin: 0;
-
-                // @media screen and (max-width: 1500px) {
-                //     max-width: 700px;
-
-                // }
-
-                // @media screen and (max-width: 1200px) {
-                //     max-width: 400px;
-                // }
-
-                // @media screen and (max-width: 900px) {
-                //     max-width: 100%;
-                // }
+                gap: 30px;
+                width: 100%;
 
                 &_imgs {
-                    // display: flex;
-                    // flex-wrap: wrap;
-                    // justify-content: flex-start;
-                    // align-items: center;
                     display: grid;
                     grid-template-columns: repeat(3, 1fr);
-                    gap: 50px;
-                    margin: 0;
-                    margin-top: 80px;
+                    gap: 30px;
+                    justify-items: center;
+                    align-items: end;
                     width: 100%;
+                    height: 100%;
 
-                    @media screen and (max-width: 900px) {
-                        margin-top: 20px;
-                    }
-
-                    @media screen and (max-width: 550px) {
+                    @media screen and (max-width: 768px) {
                         grid-template-columns: repeat(2, 1fr);
                     }
 
-                    a {
-                        text-align: center;
-                    }
+                    &_img {
+                        height: 60px;
+                        width: 120px;
 
-                    &_imgW {
-                        width: 100px !important;
-
-                        @media screen and (max-width: 550px) {
-                            width: 70px !important;
+                        @media screen and (max-width: 768px) {
+                            width: 90px;
+                            height: 49px;
                         }
                     }
 
-                    & img {
-                        margin: 0;
-                        width: 110px;
-                        height: 40px;
+                    &_imgR {
+                        height: 82px;
+                        width: 150px;
 
-                        @media screen and (max-width: 550px) {
-                            width: 80px;
+                        @media screen and (max-width: 768px) {
+                            width: 90px;
+                            height: 49px;
+                        }
+                    }
+
+                    &_imgH {
+                        width: 119px;
+                        height: 86px;
+
+                        @media screen and (max-width: 768px) {
+                            width: 78px;
+                            height: 49px;
+                        }
+                    }
+
+                    &_imgW {
+                        width: 150px;
+                        height: 43px;
+
+                        @media screen and (max-width: 768px) {
+                            width: 111px;
+                            height: 37px;
                         }
                     }
                 }
@@ -376,18 +370,20 @@
 .link {
     font-style: normal;
     font-weight: 400;
-    font-size: 18px;
+    font-size: 23px;
     line-height: 28px;
     color: #fff;
     text-decoration: none;
     transition: all ease 0.3s;
+    position: relative;
 
     &:hover {
         color: rgba(0, 78, 58, 1);
+        opacity: 0.6;
     }
 
     @media (max-width:500px) {
-        font-size: 12px;
+        font-size: 14px;
     }
 }
 
@@ -408,6 +404,11 @@
         @media (min-width: 501px) and (max-width: 850px) {
             font-size: 14px;
         }
+    }
+
+    @media (max-width: 500px) {
+        flex-direction: column;
+        align-items: center;
     }
 }
 

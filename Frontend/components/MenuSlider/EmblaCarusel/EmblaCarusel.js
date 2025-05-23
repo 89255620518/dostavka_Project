@@ -109,8 +109,6 @@ const EmblaCarousel = ({ item, slides, reload, setReload }) => {
     }
   };
 
-  console.log(slides, 'slides');
-
   return (
     <div className={styles.embla}>
       <div className={styles.embla__viewport} ref={viewportRef}>
