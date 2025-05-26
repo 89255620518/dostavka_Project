@@ -12,11 +12,11 @@ import PhoneIcon from '@mui/icons-material/Phone';
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
 import Link from "next/link";
-import Image from 'next/image';
 import { useRouter } from 'next/router';
 import { useAppDispatch, useAppSelector } from "../../redux/hooks.ts";
 import { setCounter } from './headerSlice';
 import styles from './style.module.css';
+import appService from '../../api/apiNode.js';
 
 const Header = () => {
     const dispatch = useAppDispatch();
@@ -26,6 +26,7 @@ const Header = () => {
     const router = useRouter();
     const [accessToken, setAccessToken] = useState(null);
     const [user, setUser] = useState(null);
+    const [cartCount, setCartCount] = useState(null);
 
     // Проверка аутентификации
     useEffect(() => {
@@ -33,6 +34,19 @@ const Header = () => {
             setAccessToken(localStorage.getItem('accessToken'));
             setUser(localStorage.getItem('user'));
         }
+    }, []);
+
+    useEffect(() => {
+        const fetchCart = async () => {
+            try {
+                const cartData = await appService.getCart();
+                setCartCount(cartData.items.length);
+            } catch (error) {
+                console.error("Error loading cart:", error);
+            }
+        };
+
+        fetchCart();
     }, []);
 
     // Обновление счетчика корзины
@@ -172,7 +186,7 @@ const Header = () => {
 
                 <IconButton
                     onClick={toggleMenu}
-                    sx={{ display: { xs: 'flex', md: 'none' } }}
+                    sx={{ display: { xs: 'flex', md: 'none', width: '100%' } }}
                     aria-label="Меню"
                 >
                     <MenuIcon style={{ color: "white" }} />
@@ -217,8 +231,8 @@ const Header = () => {
                             <Link href='/cart' passHref>
                                 <IconButton sx={{ color: '#fff', marginRight: '20px', position: 'relative' }}>
                                     <ShoppingCartIcon />
-                                    {counter > 0 && (
-                                        <Box sx={style.count}>{counter}</Box>
+                                    {cartCount > 0 && (
+                                        <Box sx={style.count}>{cartCount}</Box>
                                     )}
                                 </IconButton>
                             </Link>
@@ -275,7 +289,7 @@ const Header = () => {
                         display: 'flex',
                         flexDirection: 'column',
                         alignItems: 'center',
-                        paddingTop: '70px'
+                        paddingTop: '93px'
                     }
                 }}
             >
@@ -293,7 +307,7 @@ const Header = () => {
 
                 {accessToken ? (
                     <>
-                        <Link href='/account' passHref>
+                        <Link href='/cabinet' passHref>
                             <Box component="span"
                                 sx={router.asPath === '/cabinet' ? style.btnMenuActive : style.btnMenu}>
                                 Личный кабинет
@@ -303,7 +317,7 @@ const Header = () => {
                         <Link href='/cart' passHref>
                             <Box component="span"
                                 sx={router.asPath === '/cart' ? style.btnMenuActive : style.btnMenu}>
-                                Корзина ({counter})
+                                Корзина ({cartCount})
                             </Box>
                         </Link>
                     </>

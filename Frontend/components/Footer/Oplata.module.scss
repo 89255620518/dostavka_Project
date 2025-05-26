@@ -29,14 +29,14 @@
 }
 
 .table {
-    width: 50%;
+    width: 100%;
     border-collapse: collapse;
     margin: 20px auto;
 }
 
 @media (max-width: 1500px) {
     .table {
-        width: 70%;
+        width: 100%;
     }
 }
 
@@ -55,6 +55,7 @@
     .td {
         padding: 5px;
         font-size: 9px;
+
     }
 
 }
@@ -225,11 +226,13 @@
         font-weight: 400;
         line-height: 50.451px;
         padding: 5px 20px;
+        color: #ffffff;
 
     }
 
     &__text {
-        color: rgba(0, 0, 0, 0.70);
+        color: #ffffff;
+        ;
         font-family: Montserrat;
         font-size: 24px;
         font-style: normal;
@@ -272,6 +275,7 @@
         border: none;
         outline: none;
         margin-bottom: 40px;
+        color: #ffffff;
 
         & option {
             width: 100%;
@@ -284,6 +288,7 @@
             font-weight: 400;
             line-height: 50.451px;
             padding: 5px 20px;
+            color: #ffffff;
 
             @media screen and (max-width: 550px) {
                 font-size: 14px;
@@ -306,7 +311,7 @@
         border-radius: 12px;
         background: #ffffff;
 
-        color: rgba(0, 0, 0, 0.70);
+        color: #ffffff;
         font-family: Montserrat;
         font-size: 24px;
         font-style: normal;
@@ -420,6 +425,7 @@
         max-width: 650px;
         border-radius: 12px;
         margin: 0;
+        color: #ffffff;
 
         @media screen and (max-width: 1400px) {
             max-width: 500px;
@@ -450,6 +456,7 @@
             font-style: normal;
             font-weight: 400;
             line-height: 40.451px;
+            color: #ffffff;
             /* 210.214% */
         }
     }

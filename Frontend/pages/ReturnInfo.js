@@ -23,46 +23,46 @@ export default function ReturnInfo() {
     }
 
 
-    const HandleVozvrat = (e) => {
+    // const HandleVozvrat = (e) => {
 
-        e.preventDefault()
+    //     e.preventDefault()
 
 
-        axios.post('https://tyteda.ru/api/send-email/', {
+    //     axios.post('https://tyteda.ru/api/send-email/', {
 
-            date: uslugi,
-            description: Info,
-            num_card: Cart,
-            file: File
+    //         date: uslugi,
+    //         description: Info,
+    //         num_card: Cart,
+    //         file: File
 
-        },
+    //     },
 
-            {
-                headers: {
-                    'Content-Type': 'application/json , multipart/form-data',
-                    authorization: `Token ${tokenTwo}`
-                }
-            }
+    //         {
+    //             headers: {
+    //                 'Content-Type': 'application/json , multipart/form-data',
+    //                 authorization: `Token ${tokenTwo}`
+    //             }
+    //         }
 
-        )
+    //     )
 
-            .then(res => {
+    //         .then(res => {
 
-                setuslugi('')
+    //             setuslugi('')
 
-                setInfo('')
+    //             setInfo('')
 
-                setCart('')
+    //             setCart('')
 
-                setFile('')
+    //             setFile('')
 
-                setTextButton(true)
+    //             setTextButton(true)
 
-            })
+    //         })
 
-    };
+    // };
 
-    const tokenTwo = localStorage.getItem('token')
+    // const tokenTwo = localStorage.getItem('token')
 
 
 
@@ -83,7 +83,9 @@ export default function ReturnInfo() {
 
                     <div className={o.return}>
 
-                        <form className={o.return__item} onSubmit={HandleVozvrat}>
+                        <form className={o.return__item}
+                        // onSubmit={HandleVozvrat}
+                        >
 
                             <p className={o.return__text}>Выберите дату заказа</p>
 
@@ -109,7 +111,9 @@ export default function ReturnInfo() {
                             </div>
 
 
-                            <button className={o.return__btn} onClick={HandleVozvrat}>
+                            <button className={o.return__btn}
+                            //  onClick={HandleVozvrat}
+                            >
 
                                 {textButton ?
 

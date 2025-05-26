@@ -2,6 +2,10 @@
     display: flex;
     flex-direction: column;
     padding-top: 115px;
+
+    @media screen and (max-width: 600px) {
+        padding-top: 61px;
+    }
 }
 
 .box {

@@ -33,11 +33,7 @@ export const Contacts = () => {
                         info@tyteda.ru
                     </p>
                 </Box>
-                <iframe
-                    src="https://yandex.ru/map-widget/v1/?um=constructor%3A49fc947da3b7db9c9f8b47a2d880e51d126e1433bbd4e02ae18aedb398039c23&amp;source=constructor"
-                    width="100%" height="610px" frameBorder="0"
-                    className={styles.map}
-                />
+                <iframe src="https://yandex.ru/map-widget/v1/?um=constructor%3A58929e4fbaf19367ed3ac84c4b67a8922f9161f48b7d7462a56c5c2760eaa167&amp;source=constructor" width="100%" height="600" frameBorder="0" className={styles.map}></iframe>
             </Box>
         </Container>
     )
