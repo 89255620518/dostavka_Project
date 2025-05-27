@@ -70,7 +70,7 @@ export default function ReturnInfo() {
 
         <>
             <Head>
-                <title>Поминки-Доставка - возврат</title>
+                <title>Доставка-Поминки - возврат</title>
                 <meta name="description" content="Правила оплаты в нашем магазине" />
             </Head>
             <Header />

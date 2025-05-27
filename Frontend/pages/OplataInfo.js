@@ -7,7 +7,7 @@ export default function OplataInfo() {
     return (
         <>
             <Head>
-                <title>Поминки-Доставка - оплата</title>
+                <title>Доставка-Поминки - оплата</title>
                 <meta name="description" content="Оплата в нашем магазине" />
             </Head>
             <Header />

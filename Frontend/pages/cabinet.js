@@ -9,7 +9,7 @@ const Cabinet = () => {
     return (
         <>
             <Head>
-                <title>Поминки-Доставка — личный кабинет </title>
+                <title>Доставка-Поминки — личный кабинет </title>
                 <meta name="description" content="Личный кабинет в нашем магазине" />
             </Head>
             <Header />

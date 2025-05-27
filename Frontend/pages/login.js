@@ -152,7 +152,7 @@ export default function SignIn() {
   return (
     <ThemeProvider theme={theme}>
       <Head>
-        <title>Поминки-Доставка - авторизация</title>
+        <title>Доставка-Поминки - авторизация</title>
         <meta name="viewport" content="initial-scale=1.0, width=device-width" />
       </Head>
 

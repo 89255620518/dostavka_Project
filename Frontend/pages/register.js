@@ -197,7 +197,7 @@ export default function Register() {
     return (
         <ThemeProvider theme={theme}>
             <Head>
-                <title>Поминки-Доставка - регистрация</title>
+                <title>Доставка-Поминки - регистрация</title>
                 <meta name="viewport" content="initial-scale=1.0, width=device-width" />
             </Head>
 

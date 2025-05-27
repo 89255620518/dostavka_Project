@@ -32,21 +32,21 @@ const About = () => {
                 <Image
                     loader={() => imageAbout.src}
                     alt='photo'
-                     width={460}
-                     height={490}
-                     src={imageAbout.src}
-                     className={style.image}
+                    width={460}
+                    height={490}
+                    src={imageAbout.src}
+                    className={style.image}
                 />
             </Box>
             <Box className={style.cards}>
                 <Box className={style.card}>
                     <Image
-                            loader={() => one.src}
-                            alt='photo'
-                            width={67}
-                            height={58}
-                            className={style.card__logo}
-                            src={one.src} />
+                        loader={() => one.src}
+                        alt='photo'
+                        width={67}
+                        height={58}
+                        className={style.card__logo}
+                        src={one.src} />
                     <p className={style.card__text}>
                         Индивидуальный подход
                         <br />
@@ -55,12 +55,12 @@ const About = () => {
                 </Box>
                 <Box className={style.card}>
                     <Image
-                         loader={() => two.src}
-                         alt='photo'
-                         width={67}
-                         height={58}
-                         className={style.card__logo}
-                         src={two.src} />
+                        loader={() => two.src}
+                        alt='photo'
+                        width={67}
+                        height={58}
+                        className={style.card__logo}
+                        src={two.src} />
                     <p className={style.card__text}>
                         Приготовим и доставим
                         <br />

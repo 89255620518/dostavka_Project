@@ -10,7 +10,7 @@ export default function OplataPrav() {
     return (
         <>
             <Head>
-                <title>Поминки-Доставка - Правила оплаты</title>
+                <title>Доставка-Поминки - Правила оплаты</title>
                 <meta name="description" content="Правила оплаты в нашем магазине" />
             </Head>
 
