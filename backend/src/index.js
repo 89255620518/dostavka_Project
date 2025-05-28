@@ -9,11 +9,12 @@ import categoryRoutes from "./routes/categoryRoutes.js";
 import productRoutes from "./routes/productRoutes.js";
 import cartRoutes from "./routes/cartRoutes.js";
 import orderRoutes from "./routes/orderRoutes.js";
+import { sequelize } from './config/config.js';
 
 config();
 
-const requires = createRequire(import.meta.url);
-const { sequelize } = requires("./config/config.cjs");
+// const requires = createRequire(import.meta.url);
+// const { sequelize } = requires("./config/config.cjs");
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);

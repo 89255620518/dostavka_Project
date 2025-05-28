@@ -35,7 +35,7 @@ module.exports = {
         allowNull: false,
         defaultValue: "г",
       },
-      categoryId: {
+      category_id: {
         type: Sequelize.INTEGER,
         allowNull: false,
         references: {
@@ -43,15 +43,15 @@ module.exports = {
           key: 'id'
         }
       },
-      imageUrl: {
+      image_url: {
         type: Sequelize.STRING,
         allowNull: true,
       },
-      createdAt: {
+      created_at: {
         allowNull: false,
         type: Sequelize.DATE,
       },
-      updatedAt: {
+      updated_at: {
         allowNull: false,
         type: Sequelize.DATE,
       }
