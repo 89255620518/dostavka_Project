@@ -1,39 +1,38 @@
 'use strict';
 
-module.exports = {
-  async up(queryInterface, Sequelize) {
-    await queryInterface.createTable('cart_items', {
+export async function up(queryInterface, Sequelize) {
+    await queryInterface.createTable('order_items', {
       id: {
         type: Sequelize.INTEGER,
         autoIncrement: true,
         primaryKey: true,
       },
-      cart_id: {
+      order_id: {
         type: Sequelize.INTEGER,
         allowNull: false,
         references: {
-          model: 'carts', // Связь с таблицей carts
+          model: 'orders',
           key: 'id',
         },
-        onUpdate: 'CASCADE',
         onDelete: 'CASCADE',
       },
       product_id: {
         type: Sequelize.INTEGER,
         allowNull: false,
-        references: {
-          model: 'products', // Связь с таблицей products (если есть)
-          key: 'id',
-        },
-        onUpdate: 'CASCADE',
-        onDelete: 'CASCADE',
+      },
+      name: {
+        type: Sequelize.STRING,
+        allowNull: false,
       },
       quantity: {
         type: Sequelize.INTEGER,
         allowNull: false,
-        defaultValue: 1,
       },
-      price_at_addition: {
+      price: {
+        type: Sequelize.DECIMAL(10, 2),
+        allowNull: false,
+      },
+      total: {
         type: Sequelize.DECIMAL(10, 2),
         allowNull: false,
       },
@@ -50,7 +49,6 @@ module.exports = {
     });
   },
 
-  async down(queryInterface) {
-    await queryInterface.dropTable('cart_items');
-  },
-};
+export async function down(queryInterface) {
+    await queryInterface.dropTable('order_items');
+  }

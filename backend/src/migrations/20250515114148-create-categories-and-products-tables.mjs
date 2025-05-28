@@ -1,7 +1,6 @@
 'use strict';
 
-module.exports = {
-  async up(queryInterface, Sequelize) {
+export async function up(queryInterface, Sequelize) {
     // Создаем таблицу categories
     await queryInterface.createTable('categories', {
       id: {
@@ -87,9 +86,9 @@ module.exports = {
 
   },
 
-  async down(queryInterface, Sequelize) {
+export async function down(queryInterface, Sequelize) {
     // Удаляем таблицы в обратном порядке
     await queryInterface.dropTable('products');
     await queryInterface.dropTable('categories');
   }
-};
+  
