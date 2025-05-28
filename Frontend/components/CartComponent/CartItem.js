@@ -9,6 +9,7 @@ import RemoveIcon from '@mui/icons-material/Remove';
 import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
 import styles from "./style.module.css";
+import Image from 'next/image';
 import { useDispatch } from "react-redux";
 
 const CartItem = ({ dish, count, onUpdate, onRemove }) => {
@@ -32,7 +33,7 @@ const CartItem = ({ dish, count, onUpdate, onRemove }) => {
 
   return (
     <Box className={styles.box}>
-      <img src={dish.imageUrl} alt={dish.name} className={styles.image} />
+      <Image src={dish.imageUrl} alt={dish.name} className={styles.image} />
       <div>
         <h4 className={styles.title}>{dish.name}</h4>
         <span className={styles.weight}>{dish.weight}{dish.unit}</span>

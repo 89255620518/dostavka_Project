@@ -18,14 +18,14 @@
 //     fetchData();
 //   }, []);
 
-  if (!orders) return <>Loading</>;
+//   if (!orders) return <>Loading</>;
 
-  return (
-    <>
-      {orders.reverse().map((order) => {
-        return <Order key={order.id} order={order} />;
-      })}
-    </>
-  );
-}
-export default Orders;
+//   return (
+//     <>
+//       {orders.reverse().map((order) => {
+//         return <Order key={order.id} order={order} />;
+//       })}
+//     </>
+//   );
+// }
+// export default Orders;
