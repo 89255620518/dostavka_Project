@@ -18,6 +18,7 @@ const EmblaCarousel = ({ item, slides, reload, setReload }) => {
   const [nextBtnEnabled, setNextBtnEnabled] = useState(false);
   const [quantities, setQuantities] = useState({});
   const [isLoading, setIsLoading] = useState({});
+  const [accessToken, setAccessToken] = useState(null);
 
   // Управление каруселью
   const scrollPrev = useCallback(() => embla && embla.scrollPrev(), [embla]);
@@ -31,22 +32,30 @@ const EmblaCarousel = ({ item, slides, reload, setReload }) => {
 
   // Загрузка данных корзины при монтировании
   useEffect(() => {
-    const fetchCart = async () => {
-      try {
-        const cart = await appService.getCart();
-        const quantitiesMap = {};
+    if (typeof window !== 'undefined') {
+      const token = localStorage.getItem('accessToken');
+      setAccessToken(token);
 
-        cart.items.forEach((item) => {
-          quantitiesMap[item.productId] = item.quantity;
-        });
+    
+      if (token) {
+        const fetchCart = async () => {
+          try {
+            const cart = await appService.getCart();
+            const quantitiesMap = {};
 
-        setQuantities(quantitiesMap);
-      } catch (error) {
-        console.error("Ошибка при загрузке корзины:", error);
+            cart.items.forEach((item) => {
+              quantitiesMap[item.productId] = item.quantity;
+            });
+
+            setQuantities(quantitiesMap);
+          } catch (error) {
+            console.error("Ошибка при загрузке корзины:", error);
+          }
+        };
+
+        fetchCart();
       }
-    };
-
-    fetchCart();
+    }
   }, [reload]);
 
   // Эффекты для карусели

@@ -21,38 +21,41 @@ import appService from '../../api/apiNode.js';
 const Header = () => {
     const dispatch = useAppDispatch();
     const [menu, setMenu] = useState(false);
-    const counter = useAppSelector(state => state.cart.cartLength);
     const cartItems = useAppSelector(state => state.cart.cartItems);
     const router = useRouter();
     const [accessToken, setAccessToken] = useState(null);
     const [user, setUser] = useState(null);
     const [cartCount, setCartCount] = useState(null);
 
-    // Проверка аутентификации
     useEffect(() => {
         if (typeof window !== 'undefined') {
-            setAccessToken(localStorage.getItem('accessToken'));
-            setUser(localStorage.getItem('user'));
-        }
-    }, []);
-
-    useEffect(() => {
-        const fetchCart = async () => {
-            try {
-                const cartData = await appService.getCart();
-                setCartCount(cartData.items.length);
-            } catch (error) {
-                console.error("Error loading cart:", error);
+            const token = localStorage.getItem('accessToken');
+            const userData = localStorage.getItem('user');
+            setAccessToken(token);
+            setUser(userData);
+            
+            // Загружаем корзину только если пользователь авторизован
+            if (token) {
+                const fetchCart = async () => {
+                    try {
+                        const cartData = await appService.getCart();
+                        setCartCount(cartData.items.length);
+                    } catch (error) {
+                        console.error("Error loading cart:", error);
+                        setCartCount(0);
+                    }
+                };
+                fetchCart();
             }
-        };
-
-        fetchCart();
+        }
     }, []);
 
     // Обновление счетчика корзины
     useEffect(() => {
-        dispatch(setCounter(cartItems.length));
-    }, [cartItems.length, dispatch]);
+        if (accessToken) {
+            dispatch(setCounter(cartItems.length));
+        }
+    }, [cartItems.length, dispatch, accessToken]);
 
     // Эффект для фиксированного хедера при скролле
     useEffect(() => {

@@ -60,7 +60,7 @@ function Footer() {
               <div className={styles.footer__info_item_geo}>
                 <Image src={Geol} alt="svg" width={20} height={20} />
                 <p className={styles.footer__info_item_geo_text}>
-                  г. Москва, ул. Салтыковская, д. 49
+                  г. Москва, ул. Салтыковская, д. 49а
                 </p>
               </div>
 
@@ -126,7 +126,7 @@ function Footer() {
               <div className={styles.footer__info_port_imgs}>
                 {[
                   { href: "https://frantsuz-club.ru/", img: img2, alt: "Frantsuz Club" },
-                  { href: "https://шашландия.рф/", img: img1, alt: "Shashlandia" },
+                  { href: "https://shashlandia.ru/", img: img1, alt: "Shashlandia" },
                   { href: "https://reiting.moscow/", img: Logo, alt: "Reiting", className: styles.footer__info_port_imgs_imgR },
                   { href: "http://frantsuz-shop.ru/", img: bill, alt: "Frantsuz Shop", className: styles.footer__info_port_imgs_imgH },
                   { href: "https://poyuvsegda.ru/", img: img9, alt: "Poyuvsegda", className: styles.footer__info_port_imgs_imgH },

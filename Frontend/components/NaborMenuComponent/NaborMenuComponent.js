@@ -226,9 +226,15 @@ export const NaborMenuComponent = () => {
 
                 setProducts(naborProducts);
 
-                // Загрузка корзины с сервера
-                const cartRes = await appService.getCart();
-                setCartItems(cartRes.items || []);
+                if (typeof window !== 'undefined') {
+                    const token = localStorage.getItem('accessToken');
+
+                    if (token) {
+                    // Загрузка корзины с сервера
+                        const cartRes = await appService.getCart();
+                        setCartItems(cartRes.items || []);
+                    }
+                }
             } catch (err) {
                 console.error("Ошибка загрузки данных:", err);
                 setError(err.message || 'Ошибка загрузки данных');
