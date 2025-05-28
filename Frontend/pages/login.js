@@ -8,7 +8,7 @@ import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import Typography from "@mui/material/Typography";
 import Container from "@mui/material/Container";
 import { Alert, Snackbar, IconButton, InputAdornment } from "@mui/material";
-import { createTheme, ThemeProvider } from "@mui/material/styles";
+import { createTheme, ThemeProvider } from '@mui/system';
 import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import Head from "next/head";

@@ -1,8 +1,7 @@
 module.exports = {
   reactStrictMode: true,
-  output: 'standalone', // Для production-сборки
-  eslint: {
-    ignoreDuringBuilds: true, // Временно отключаем ESLint
+  compiler: {
+    emotion: true, // Включаем поддержку Emotion
   },
   webpack: (config) => {
     config.resolve.alias = {
