@@ -15,5 +15,5 @@ jobs:
           username: ${{ secrets.SERVER_USERNAME }}
           password: ${{ secrets.SERVER_PASSWORD }}
           script: |
-            cd /pominki-dostavka
+            cd /root/pominki-dostavka
             git pull origin main
