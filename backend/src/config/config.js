@@ -104,7 +104,6 @@ const config = {
     seederStorage: "sequelize",
     seederStorageTableName: "sequelize_data",
     migrationFileExtension: '.mjs',
-    // Для ES Modules миграций
     migrations: {
       directory: path.resolve(__dirname, '../migrations'),
       extension: 'mjs',
