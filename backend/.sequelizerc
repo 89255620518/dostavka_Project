@@ -1,11 +1,15 @@
 import path from 'path';
 import { config } from 'dotenv';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 config();
 
-export default {
-  config: path.resolve('src/config/config.js'),
-  'models-path': path.resolve('src/models'),
-  'migrations-path': path.resolve('src/migrations'),
-  'seeders-path': path.resolve('src/seeders'),
+module.exports = {
+  config: path.resolve(__dirname, "src", "config", "config.js"),
+  "models-path": path.resolve(__dirname, "src", "models"),
+  "migrations-path": path.resolve(__dirname, "src", "migrations"),
+  "seeders-path": path.resolve(__dirname, "src", "seeders"),
 };
