@@ -1,12 +1,12 @@
 {
   "name": "backend",
   "version": "1.0.0",
-  "main": "index.js",
+  "main": "index.cjs",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "nodemon --esm src/index.js",
+    "dev": "nodemon --esm src/index.cjs",
     "build": "js",
-    "start": "node src/index.js",
+    "start": "node src/index.cjs",
     "migrate": "sequelize-cli db:migrate",
     "migrate:create": "sequelize-cli migration:generate --name",
     "migrate:undo": "sequelize-cli db:migrate:undo"
