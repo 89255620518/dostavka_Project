@@ -30,8 +30,8 @@ module.exports = {
         allowNull: false,
       },
       delivery_cost: {
-        type: Sequelize.DECIMAL(10, 2), // Число с 2 знаками после запятой
-        allowNull: false,               // Обязательное поле
+        type: Sequelize.DECIMAL(10, 2),
+        allowNull: false,
         defaultValue: 0.00 
       },
       status: {
@@ -43,7 +43,7 @@ module.exports = {
         allowNull: true,
       },
       paid_at: {
-        type: Sequelize.DATE, // Лучше использовать DATE для временных меток
+        type: Sequelize.DATE,
         allowNull: true,
       },
       created_at: {
