@@ -13,9 +13,9 @@ export const StartScreen = () => {
     return (
         <Container className={style.container}>
             <Box>
+                <Image src={banner} className={style.container_img} />
                 <Box className={style.box}>
                     <div className={style.border} />
-                    <Image src={banner} className={style.container_img} />
                     <h3 className={style.title}>Доставка поминальных обедов</h3>
                     <div className={style.border} />
                 </Box>

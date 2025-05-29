@@ -716,7 +716,7 @@ class PaymentStatusChecker {
           createdAt: { [Op.gte]: Sequelize.literal(`NOW() - INTERVAL '24 HOURS'`) }
         },
         limit: 100,
-        order: [['createdAt', 'ASC']]
+        order: [['created_at', 'ASC']]
       });
 
       console.log(`Найдено ${pendingOrders.length} заказов для проверки статуса`);

@@ -1,4 +1,4 @@
-import appService from './api';
+import appService from './apiNode.js';
 
 export const setTokens = (accessToken, refreshToken) => {
   const tokenData = {
