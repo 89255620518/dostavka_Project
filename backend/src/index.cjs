@@ -52,7 +52,7 @@ app.use(express.json());
 app.use("/uploads", express.static(UPLOADS_DIR));
 
 // Инициализация моделей
-import { initializeModels } from "./models/initializeModels.js";
+const { initializeModels } = require("./models/initializeModels.js");
 initializeModels();
 
 // Routes
