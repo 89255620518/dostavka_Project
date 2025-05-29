@@ -88,8 +88,8 @@ module.exports = {
   },
 
   async down(queryInterface, Sequelize) {
-    // Удаляем таблицы в обратном порядке
     await queryInterface.dropTable('products');
     await queryInterface.dropTable('categories');
   }
+  
 };

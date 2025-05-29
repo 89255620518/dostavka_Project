@@ -8,4 +8,5 @@ module.exports = {
   async down(queryInterface, Sequelize) {
     await queryInterface.renameColumn('products', 'category_id', 'category_id');
   }
+  
 };

@@ -15,4 +15,5 @@ module.exports = {
   async down(queryInterface) {
     await queryInterface.removeColumn('products', 'image_url');
   }
+  
 };
