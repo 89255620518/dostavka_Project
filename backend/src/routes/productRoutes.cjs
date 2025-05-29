@@ -1,5 +1,5 @@
 const { authenticate } = require("../middlewares/authMiddleware.cjs");
-const fs from "fs";
+const fs = require("fs");
 const { productUpload } = require("../middlewares/uploadMiddleware.cjs");
 const express = require('express');
 const {
