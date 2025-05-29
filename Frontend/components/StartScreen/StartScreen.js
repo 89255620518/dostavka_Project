@@ -12,6 +12,7 @@ export const StartScreen = () => {
         <Container className={style.container}>
             <Box>
                 <Box className={style.box}>
+                    
                     <div className={style.border} />
                     <h3 className={style.title}>Доставка поминальных обедов</h3>
                     <div className={style.border} />

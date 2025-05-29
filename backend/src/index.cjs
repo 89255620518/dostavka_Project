@@ -99,14 +99,14 @@ app.use(express.json());
 app.use("/uploads", express.static(UPLOADS_DIR));
 
 // Подключаем маршруты (обратите внимание на расширения .js)
-app.use("/api", require("./routes/authRoutes.js"));
-app.use("/api/categories", require("./routes/categoryRoutes.js"));
-app.use("/api/products", require("./routes/productRoutes.js"));
-app.use("/api/carts", require("./routes/cartRoutes.js"));
-app.use("/api/orders", require("./routes/orderRoutes.js"));
+app.use("/api", require("./routes/authRoutes.cjs"));
+app.use("/api/categories", require("./routes/categoryRoutes.cjs"));
+app.use("/api/products", require("./routes/productRoutes.cjs"));
+app.use("/api/carts", require("./routes/cartRoutes.cjs"));
+app.use("/api/orders", require("./routes/orderRoutes.cjs"));
 
 // Инициализация моделей
-require("./models/initializeModels.js");
+require("./models/initializeModels.cjs");
 
 const start = async () => {
     try {
