@@ -5,10 +5,9 @@ import { Product, initializeProductModels } from "./Products.js"
 import { Cart, initializeCartModels, CartItem, initializeCartItemModels } from "./Cart.js";
 import { initializeOrderItemModel, OrderItem } from "./OrderItems.js"
 import { Order, initializeOrderModel } from "./Orders.js";
-import { sequelize } from './config/config.js';
 
-// const requires = createRequire(import.meta.url);
-// const { sequelize } = requires("../config/config.cjs");
+const requires = createRequire(import.meta.url);
+const { sequelize } = requires("../config/config.cjs");
 
 export const initializeModels = async () => {
     initializeUserModels(sequelize);

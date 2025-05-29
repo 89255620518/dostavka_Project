@@ -1,9 +1,8 @@
 import { Model, DataTypes } from "sequelize";
 import { createRequire } from 'module';
-import { sequelize } from './config/config.js';
 
-// const require = createRequire(import.meta.url);
-// const { sequelize } = require("../config/config.cjs");
+const require = createRequire(import.meta.url);
+const { sequelize } = require("../config/config.cjs");
 
 export class Cart extends Model {
     static associate(models) {
