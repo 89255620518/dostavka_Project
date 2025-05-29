@@ -59,7 +59,7 @@ module.exports = {
 
     // Добавляем индексы для часто используемых полей
     await queryInterface.addIndex('products', ['name']);
-    await queryInterface.addIndex('products', ['categoryId']);
+    await queryInterface.addIndex('products', ['category_id']);
   },
 
   async down(queryInterface, Sequelize) {
