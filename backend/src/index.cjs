@@ -1,17 +1,28 @@
-import express from "express";
-import cors from "cors";
-import path from "path";
-import { fileURLToPath } from "url";
-import { config } from "dotenv";
-import { createRequire } from "module";
-import authRoutes from "./routes/authRoutes.js";
-import categoryRoutes from "./routes/categoryRoutes.js";
-import productRoutes from "./routes/productRoutes.js";
-import cartRoutes from "./routes/cartRoutes.js";
-import orderRoutes from "./routes/orderRoutes.js";
+// import express from "express";
+// import cors from "cors";
+// import path from "path";
+// import { fileURLToPath } from "url";
+// import { config } from "dotenv";
+// import { createRequire } from "module";
+// import authRoutes from "./routes/authRoutes.js";
+// import categoryRoutes from "./routes/categoryRoutes.js";
+// import productRoutes from "./routes/productRoutes.js";
+// import cartRoutes from "./routes/cartRoutes.js";
+// import orderRoutes from "./routes/orderRoutes.js";
 
-const requires = createRequire(import.meta.url);
-const { sequelize } = requires("../config/config.cjs");
+// const requires = createRequire(import.meta.url);
+// const { sequelize } = requires("../config/config.cjs");
+const express = require("express");
+const cors = require("cors");
+const path = require("path");
+const { fileURLToPath } = require("url");
+const { config } = require("dotenv");
+const { sequelize } = require("../config/config.cjs");
+const authRoutes = require("./routes/authRoutes.js");
+const categoryRoutes = require("./routes/categoryRoutes.js");
+const productRoutes = require("./routes/productRoutes.js");
+const cartRoutes = require("./routes/cartRoutes.js");
+const orderRoutes = require("./routes/orderRoutes.js");
 
 config();
 
