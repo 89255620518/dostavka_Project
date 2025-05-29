@@ -89,4 +89,4 @@ router.delete("/deleteProduct/:id", async (req, res) => {
     }
 });
 
-export default router;
+module.exports = router;
