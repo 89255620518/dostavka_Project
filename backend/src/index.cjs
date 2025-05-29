@@ -39,7 +39,7 @@ const uploadDirs = [
     path.join(UPLOADS_DIR, "categories")
 ];
 
-import fs from "fs";
+const fs = require("fs");
 uploadDirs.forEach(dir => {
     if (!fs.existsSync(dir)) {
         fs.mkdirSync(dir, { recursive: true });
