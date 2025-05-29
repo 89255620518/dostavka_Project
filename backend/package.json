@@ -11,7 +11,7 @@
     "migrate:create": "sequelize-cli migration:generate --name",
     "migrate:undo": "sequelize-cli db:migrate:undo"
   },
-  "type": "CommonJS",
+  "type": "module",
   "dependencies": {
     "accepts": "^2.0.0",
     "axios": "^1.9.0",
