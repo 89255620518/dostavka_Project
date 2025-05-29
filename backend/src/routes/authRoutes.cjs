@@ -1,11 +1,11 @@
-import {
+const {
     register,
     login,
     refresh,
     updateUser,
-} from "../controllers/authController.js";
-import { authenticate } from "../middlewares/authMiddleware.js";
-import express from 'express';
+} = require("../controllers/authController.cjs");
+const { authenticate } = require("../middlewares/authMiddleware.cjs");
+const express = require('express');
 
 
 const router = express.Router();
@@ -43,4 +43,4 @@ router.put("/update-profile", authenticate, async (req, res) => {
 })
 
 
-export default router;
+module.exports = router;

@@ -1,16 +1,16 @@
-import fs from "fs";
-import path from "path";
-import multer from "multer";
-import { Product } from "../models/Products.js";
-import { productUpload } from "../middlewares/uploadMiddleware.js";
-import { fileURLToPath } from "url";
+const fs = require("fs");
+const path = require("path");
+const multer = require("multer");
+const { Product } = require("../models/Products.cjs");
+const { productUpload } = require("../middlewares/uploadMiddleware.cjs");
+// import { fileURLToPath } from "url";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+// const __filename = fileURLToPath(import.meta.url);
+// const __dirname = path.dirname(__filename);
 
 
 
-export const addProductImage = async (req, res) => {
+const addProductImage = async (req, res) => {
     productUpload.single("image")(req, res, async (err) => {
         try {
             if (err) {
@@ -72,7 +72,7 @@ export const addProductImage = async (req, res) => {
     });
 };
 
-export const uploadProductImage = async (req, res) => {
+const uploadProductImage = async (req, res) => {
     // Обрабатываем загрузку файла через middleware
     productUpload.single("image")(req, res, async (err) => {
         try {
@@ -140,7 +140,7 @@ export const uploadProductImage = async (req, res) => {
     });
 };
 
-export const deleteProductImage = async (req, res) => {
+const deleteProductImage = async (req, res) => {
     const { id } = req.params;
 
     try {
@@ -187,4 +187,10 @@ export const deleteProductImage = async (req, res) => {
             message: "Internal server error"
         });
     }
+};
+
+module.exports = {
+    addProductImage,
+    uploadProductImage,
+    deleteProductImage
 };

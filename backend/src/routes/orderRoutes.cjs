@@ -1,6 +1,6 @@
-import express from "express";
-import { OrderController } from "../controllers/orderController.js";
-import { authenticate } from "../middlewares/authMiddleware.js";
+const express = require("express");
+const { OrderController } = require("../controllers/orderController.cjs");
+const { authenticate } = require("../middlewares/authMiddleware.cjs");
 
 const router = express.Router();
 const orderController = new OrderController(); 
@@ -85,4 +85,4 @@ router.get("/check-payments", authenticate, async (req, res) => {
 });
 
 
-export default router;
+module.exports = router;

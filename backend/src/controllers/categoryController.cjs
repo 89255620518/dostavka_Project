@@ -1,9 +1,9 @@
-import { body, validationResult } from "express-validator";
-import { generateTokens } from "../utils/token.js";
-import { Category } from "../models/Category.js";
-import { refresh } from "./authController.js";
+const { body, validationResult } = require("express-validator");
+const { generateTokens } = require("../utils/token.cjs");
+const { Category } = require("../models/Category.cjs");
+const { refresh } = require("./authController.cjs");
 
-export const createCategory = async (req, res) => {
+const createCategory = async (req, res) => {
     await body("name").notEmpty().trim().run(req);
     await body("description").notEmpty().trim().run(req);
 
@@ -50,7 +50,7 @@ export const createCategory = async (req, res) => {
     }
 };
 
-export const getCategories = async (req, res) => {
+const getCategories = async (req, res) => {
     try {
         const categories = await Category.findAll({
             attributes: ['id', 'name', 'description'],
@@ -70,7 +70,7 @@ export const getCategories = async (req, res) => {
     }
 };
 
-export const getCategoryById = async (req, res) => {
+const getCategoryById = async (req, res) => {
     const { id } = req.params;
 
     try {
@@ -118,7 +118,7 @@ export const getCategoryById = async (req, res) => {
     }
 };
 
-export const updateCategory = async (req, res) => {
+const updateCategory = async (req, res) => {
     const { id } = req.params;
 
     await body("name").optional().notEmpty().trim().run(req);
@@ -174,7 +174,7 @@ export const updateCategory = async (req, res) => {
     }
 }
 
-export const deleteCategory = async (req, res) => {
+const deleteCategory = async (req, res) => {
     const { id } = req.params;
 
     try {
@@ -203,3 +203,11 @@ export const deleteCategory = async (req, res) => {
 
     }
 }
+
+module.exports = {
+    createCategory,
+    getCategories,
+    getCategoryById,
+    updateCategory,
+    deleteCategory
+};

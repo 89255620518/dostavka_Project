@@ -1,10 +1,10 @@
-import multer from 'multer';
-import path from 'path';
-import fs from 'fs';
-import { fileURLToPath } from 'url';
+const multer = require('multer');
+const path = require('path');
+const fs = require('fs');
+const { fileURLToPath } = require('url');
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+// const __filename = fileURLToPath(import.meta.url);
+// const __dirname = path.dirname(__filename);
 
 const storage = multer.diskStorage({
     destination: (req, file, cb) => {
@@ -39,10 +39,12 @@ const fileFilter = (req, file, cb) => {
 };
 
 // Создание middleware
-export const productUpload = multer({
+const productUpload = multer({
     storage,
     fileFilter,
     limits: {
         fileSize: 5 * 1024 * 1024 // 5MB
     }
 });
+
+module.exports = { productUpload };

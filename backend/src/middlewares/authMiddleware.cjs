@@ -1,8 +1,8 @@
-import jwt from "jsonwebtoken";
-import { User } from "../models/Users.js";
+const jwt = require("jsonwebtoken");
+const { User } = require("../models/Users.cjs");
 
 
-export const authenticate = async (req, res, next) => {
+const authenticate = async (req, res, next) => {
     try {
         const token = req.header("Authorization")?.replace("Bearer ", "");
         console.log('Полученный токен:', token);
@@ -31,3 +31,5 @@ export const authenticate = async (req, res, next) => {
         res.status(401).json({ message: "Неверный токен" });
     }
 };
+
+module.exports = { authenticate };

@@ -1,19 +1,19 @@
-import { authenticate } from "../middlewares/authMiddleware.js";
-import fs from "fs";
-import { productUpload } from "../middlewares/uploadMiddleware.js";
-import express from 'express';
-import {
+const { authenticate } = require("../middlewares/authMiddleware.cjs");
+const fs from "fs";
+const { productUpload } = require("../middlewares/uploadMiddleware.cjs");
+const express = require('express');
+const {
     createProduct,
     getProducts,
     getProductById,
     updateProduct,
     deleteProduct,
-} from "../controllers/productController.js";
-import {
+} = require("../controllers/productController.cjs");
+const {
     addProductImage,
     uploadProductImage,
     deleteProductImage,
-} from "../controllers/productImageController.js";
+} = require("../controllers/productImageController.cjs");
 
 
 const router = express.Router();

@@ -1,6 +1,6 @@
-import { CartController } from '../controllers/cartController.js';
-import { authenticate } from '../middlewares/authMiddleware.js';
-import express from 'express';
+const { CartController } = require('../controllers/cartController.cjs');
+const { authenticate } = require('../middlewares/authMiddleware.cjs');
+const express = require('express');
 
 const router = express.Router();
 const cartController = new CartController();
@@ -67,4 +67,4 @@ router.delete('/clear', authenticate, async (req, res) => {
     }
 });
 
-export default router;
+module.exports = router;

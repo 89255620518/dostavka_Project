@@ -1,8 +1,8 @@
-import { Model, DataTypes, Sequelize } from "sequelize";
-import bcrypt from "bcryptjs";
+const { Model, DataTypes, Sequelize } =  require("sequelize");
+const bcrypt =  require("bcryptjs");
 
 
-export class User extends Model {
+class User extends Model {
     async comparePassword(password) {
         if (!password || !this.password) {
             console.log("No password provided or user password is empty");
@@ -57,7 +57,7 @@ export class User extends Model {
     }
 }
 
-export const initializeUserModels = (sequelize) => {
+const initializeUserModels = (sequelize) => {
     User.init(
         {
             id: {
@@ -149,3 +149,5 @@ export const initializeUserModels = (sequelize) => {
 
     return User;
 };
+
+module.exports = { User, initializeUserModels }

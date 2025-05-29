@@ -1,7 +1,7 @@
-import { Model, DataTypes } from "sequelize";
+const { Model, DataTypes } = require("sequelize");
 
 
-export class Category extends Model {
+class Category extends Model {
   static associate(models) {
     Category.hasMany(models.Product, {
       foreignKey: 'categoryId',
@@ -18,7 +18,7 @@ export class Category extends Model {
   }
 }
 
-export const initializeCategoryModels = (sequelize) => {
+const initializeCategoryModels = (sequelize) => {
   Category.init(
     {
       id: {
@@ -63,4 +63,9 @@ export const initializeCategoryModels = (sequelize) => {
   );
 
   return Category;
+};
+
+module.exports = {
+  Category,
+  initializeCategoryModels
 };

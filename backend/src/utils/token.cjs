@@ -1,6 +1,6 @@
-import jwt from "jsonwebtoken"
+const jwt = require("jsonwebtoken")
 
-export const generateTokens = (payload) => {
+const generateTokens = (payload) => {
     const accessToken = jwt.sign(payload, process.env.JWT_SECRET, {
         expiresIn: '15m',
     });
@@ -10,3 +10,5 @@ export const generateTokens = (payload) => {
 
     return { accessToken, refreshToken };
 };
+
+module.exports = { generateTokens }

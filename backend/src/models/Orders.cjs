@@ -1,6 +1,6 @@
-import { Model, DataTypes } from "sequelize";
+const { Model, DataTypes } = require("sequelize");
 
-export const OrderStatus = "pending" | "paid" | "failed" | "completed" | "processing_payment";
+const OrderStatus = "pending" | "paid" | "failed" | "completed" | "processing_payment";
 
 
 
@@ -94,4 +94,4 @@ const initializeOrderModel = (sequelize) => {
     return Order;
 };
 
-export { initializeOrderModel, Order };
+module.exports = { initializeOrderModel, Order, OrderStatus };

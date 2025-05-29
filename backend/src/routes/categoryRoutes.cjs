@@ -1,11 +1,11 @@
-import {
+const {
     createCategory,
     getCategories,
     getCategoryById,
     updateCategory,
     deleteCategory,
-} from "../controllers/categoryController.js";
-import express from 'express';
+} = require("../controllers/categoryController.cjs");
+const express = require('express');
 
 const router = express.Router();
 
@@ -49,4 +49,4 @@ router.delete("/deleteCategory/:id", async (req, res) => {
     }
 });
 
-export default router;
+module.exports = router;

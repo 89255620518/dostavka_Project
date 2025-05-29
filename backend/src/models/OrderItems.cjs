@@ -1,4 +1,4 @@
-import { Model, DataTypes } from "sequelize";
+const { Model, DataTypes } = require("sequelize");
 
 class OrderItem extends Model {
     static associate(models) {
@@ -58,4 +58,4 @@ const initializeOrderItemModel = (sequelize) => {
     return OrderItem;
 };
 
-export { initializeOrderItemModel, OrderItem };
+module.exports = { initializeOrderItemModel, OrderItem };

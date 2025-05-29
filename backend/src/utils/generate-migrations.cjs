@@ -1,6 +1,6 @@
-import { readdirSync } from "fs";
-import { join } from "path";
-import { execSync } from "child_process";
+const { readdirSync } = require("fs");
+const { join } = require("path");
+const { execSync } = require("child_process");
 
 // Путь к папке с моделями
 const modelsPath = join(__dirname, "..", "models");

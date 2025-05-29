@@ -1,7 +1,7 @@
-import nodemailer from "nodemailer";
-import { OrderStatus } from "../models/Orders.js";
+const nodemailer = require("nodemailer");
+const { OrderStatus } = require("../models/Orders.cjs");
 
-export const sendEmail = async (orderDetails) => {
+const sendEmail = async (orderDetails) => {
   try {
     const transporter = nodemailer.createTransport({
       host: "server61.hosting.reg.ru",
@@ -54,3 +54,5 @@ export const sendEmail = async (orderDetails) => {
     console.error("Error sending order notification:", error);
   }
 };
+
+module.exports = { sendEmail }

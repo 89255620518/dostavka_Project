@@ -1,10 +1,10 @@
-import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
-import { User } from "../models/Users.js";
-import { body, validationResult } from "express-validator";
-import { generateTokens } from "../utils/token.js";
+const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
+const { User } = require("../models/Users.cjs");
+const { body, validationResult } = require("express-validator");
+const { generateTokens } = require("../utils/token.cjs");
 
-export const register = async (req, res) => {
+const register = async (req, res) => {
     // Базовая валидация (только те поля, что есть в модели)
     await body("email").isEmail().normalizeEmail().run(req);
     await body("password")
@@ -47,7 +47,7 @@ export const register = async (req, res) => {
             firstName,
             lastName,
             email,
-            password,
+            password: hashedPassword,
             phoneNumber,
             role: "user", // По умолчанию
         });
@@ -83,7 +83,7 @@ export const register = async (req, res) => {
     }
 };
 
-export const login = async (req, res) => {
+const login = async (req, res) => {
     const { email, password } = req.body;
 
     if (!email || !password) {
@@ -106,7 +106,7 @@ export const login = async (req, res) => {
             });
         }
 
-        const isMatch = await user.comparePassword(password);
+        const isMatch = await bcrypt.compare(password, user.password);
 
         if (!isMatch) {
             return res.status(401).json({
@@ -146,7 +146,7 @@ export const login = async (req, res) => {
     }
 };
 
-export const refresh = async (req, res) => {
+const refresh = async (req, res) => {
     const { refreshToken } = req.body;
 
     if (!refreshToken) {
@@ -157,7 +157,7 @@ export const refresh = async (req, res) => {
         const decoded = jwt.verify(
             refreshToken,
             process.env.JWT_REFRESH_SECRET || "refresh_secret_key"
-        )
+        );
 
         const payload = { id: decoded.id, role: decoded.role };
         const { accessToken, refreshToken: newRefreshToken } =
@@ -169,7 +169,7 @@ export const refresh = async (req, res) => {
     }
 };
 
-export const updateUser = async (req, res) => {
+const updateUser = async (req, res) => {
     await body("firstName").optional().isString().run(req);
     await body("lastName").optional().isString().run(req);
     await body("email").optional().isString().run(req);
@@ -185,7 +185,7 @@ export const updateUser = async (req, res) => {
     }
 
     try {
-        const userId = (req).user?.id;
+        const userId = req.user?.id;
 
         if (!userId) {
             return res
@@ -220,4 +220,11 @@ export const updateUser = async (req, res) => {
         console.error("Ошибка при обновлении профиля:", error);
         res.status(500).json({ success: false, message: "Ошибка сервера" });
     }
+};
+
+module.exports = {
+    register,
+    login,
+    refresh,
+    updateUser
 };

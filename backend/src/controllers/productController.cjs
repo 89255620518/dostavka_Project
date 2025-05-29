@@ -1,19 +1,15 @@
-import { body, validationResult } from "express-validator";
-import { Product } from "../models/Products.js";
-import { Category } from "../models/Category.js";
-import fs from "fs";
-import path from "path";
-import { fileURLToPath } from "url";
-import { createRequire } from "module";
+const { body, validationResult } = require("express-validator");
+const { Product } = require("../models/Products.cjs");
+const { Category } = require("../models/Category.cjs");
+const fs = require("fs");
+const path = require("path");
+const { fileURLToPath } = require("url");
+const { sequelize } = require("../config/config.cjs");
 
+// const __filename = fileURLToPath(import.meta.url);
+// const __dirname = path.dirname(__filename);
 
-const requires = createRequire(import.meta.url);
-const { sequelize } = requires("../config/config.cjs");
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
-export const createProduct = async (req, res) => {
+const createProduct = async (req, res) => {
     // Валидация
     await body("name").notEmpty().trim().run(req);
     await body("description").notEmpty().trim().run(req);
@@ -97,7 +93,7 @@ export const createProduct = async (req, res) => {
     }
 };
 
-export const getProducts = async (req, res) => {
+const getProducts = async (req, res) => {
     try {
         const { categoryId } = req.query;
 
@@ -128,7 +124,7 @@ export const getProducts = async (req, res) => {
     }
 };
 
-export const getProductById = async (req, res) => {
+const getProductById = async (req, res) => {
     const { id } = req.params;
 
     try {
@@ -161,7 +157,7 @@ export const getProductById = async (req, res) => {
     }
 };
 
-export const updateProduct = async (req, res) => {
+const updateProduct = async (req, res) => {
     const { id } = req.params;
 
     // Валидация
@@ -240,7 +236,7 @@ export const updateProduct = async (req, res) => {
     }
 };
 
-export const deleteProduct = async (req, res) => {
+const deleteProduct = async (req, res) => {
     const { id } = req.params;
 
     // Получаем экземпляр sequelize
@@ -281,4 +277,13 @@ export const deleteProduct = async (req, res) => {
             error: process.env.NODE_ENV === 'development' ? error.message : undefined
         });
     }
+};
+
+
+module.exports = {
+    createProduct,
+    getProducts,
+    getProductById,
+    updateProduct,
+    deleteProduct
 };
