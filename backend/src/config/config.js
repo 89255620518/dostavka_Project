@@ -102,13 +102,7 @@ const config = {
       timestampsWithTimezone: true,
     },
     seederStorage: "sequelize",
-    seederStorageTableName: "sequelize_data",
-    migrationFileExtension: '.js',
-    migrations: {
-      directory: path.resolve(__dirname, '../src/migrations'),
-      extension: 'js',
-      moduleExtension: 'js'
-    }
+    seederStorageTableName: "sequelize_data"
   },
   test: {
     username: process.env.DB_USER || "ibra",
