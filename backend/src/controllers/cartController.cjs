@@ -618,4 +618,4 @@ class CartController {
     }
 }
 
-module.exports = CartController;
+module.exports = { CartController };
