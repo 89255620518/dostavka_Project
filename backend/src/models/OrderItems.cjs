@@ -52,6 +52,7 @@ const initializeOrderItemModel = (sequelize) => {
             modelName: "OrderItem",
             tableName: "order_items",
             timestamps: true,
+            underscored: true,
         }
     );
 

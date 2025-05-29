@@ -163,6 +163,7 @@ function initializeCartModels(sequilize) {
             modelName: "Cart",
             tableName: 'carts',
             timestamps: true,
+            underscored: true,
         }
     );
 
@@ -236,6 +237,7 @@ function initializeCartItemModels(sequilize) {
             modelName: "CartItem",
             tableName: "cart_items",
             timestamps: true,
+            underscored: true,
         }
     );
 

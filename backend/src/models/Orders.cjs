@@ -87,7 +87,7 @@ const initializeOrderModel = (sequelize) => {
             timestamps: true,
             underscored: true,
             createdAt: 'created_at', // Явное указание
-            updatedAt: 'updated_at' // Для согласованности с именами колонок в БД
+            updatedAt: 'updated_at', // Для согласованности с именами колонок в БД
         }
     );
 

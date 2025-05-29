@@ -59,6 +59,7 @@ const initializeCategoryModels = (sequelize) => {
       modelName: "Category",
       tableName: "categories",
       timestamps: true,
+      underscored: true,
     }
   );
 

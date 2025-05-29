@@ -72,6 +72,7 @@ const initializeUserModels = (sequelize) => {
                 validate: {
                     notEmpty: true,
                 },
+                field: 'first_name',
             },
 
             lastName: {
@@ -80,6 +81,7 @@ const initializeUserModels = (sequelize) => {
                 validate: {
                     notEmpty: true,
                 },
+                field: 'last_name',
             },
 
             password: {
@@ -128,6 +130,7 @@ const initializeUserModels = (sequelize) => {
             timestamps: true, // Оставляем true для автоматического управления временными метками
             createdAt: 'created_at',
             updatedAt: 'updated_at',
+            underscored: true,
             hooks: {
                 beforeCreate: async (user) => {
                     await User.hashPassword(user);

@@ -85,6 +85,7 @@ const initializeProductModels = (sequelize) => {
             modelName: 'Product', // Исправлено на singular
             tableName: "products",
             timestamps: true,
+            underscored: true,
         }
     )
 
