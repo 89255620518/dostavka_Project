@@ -57,7 +57,6 @@ module.exports = {
       }
     });
 
-    // Добавляем индексы для часто используемых полей
     await queryInterface.addIndex('products', ['name']);
     await queryInterface.addIndex('products', ['category_id']);
   },
@@ -65,4 +64,5 @@ module.exports = {
   async down(queryInterface, Sequelize) {
     await queryInterface.dropTable('products');
   }
+  
 };
