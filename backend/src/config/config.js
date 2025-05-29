@@ -103,11 +103,11 @@ const config = {
     },
     seederStorage: "sequelize",
     seederStorageTableName: "sequelize_data",
-    migrationFileExtension: '.mjs',
+    migrationFileExtension: '.js',
     migrations: {
       directory: path.resolve(__dirname, '../src/migrations'),
-      extension: 'mjs',
-      moduleExtension: 'mjs'
+      extension: 'js',
+      moduleExtension: 'js'
     }
   },
   test: {

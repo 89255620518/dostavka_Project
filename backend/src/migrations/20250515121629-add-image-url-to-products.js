@@ -1,6 +1,7 @@
 'use strict';
 
-export async function up(queryInterface, Sequelize) {
+module.exports = {
+  async up(queryInterface, Sequelize) {
     // Проверяем существование колонки (защита от повторного выполнения)
     const tableInfo = await queryInterface.describeTable('products');
     if (!tableInfo.phone_number) {
@@ -11,6 +12,7 @@ export async function up(queryInterface, Sequelize) {
     }
   },
 
-export async function down(queryInterface) {
+  async down(queryInterface) {
     await queryInterface.removeColumn('products', 'image_url');
   }
+};

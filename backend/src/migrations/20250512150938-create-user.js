@@ -1,6 +1,8 @@
 'use strict';
 
-export async function up(queryInterface, Sequelize) {
+/** @type {import('sequelize-cli').Migration} */
+module.exports = {
+  async up(queryInterface, Sequelize) {
     await queryInterface.createTable('users', {
       id: {
         type: Sequelize.INTEGER,
@@ -59,10 +61,10 @@ export async function up(queryInterface, Sequelize) {
     });
   },
 
-  export async function down(queryInterface, Sequelize) {
+  async down(queryInterface, Sequelize) {
     // Сначала удаляем индекс
     await queryInterface.removeIndex('users', 'users_email_unique');
     // Затем удаляем таблицу
     await queryInterface.dropTable('users');
   }
-
+};

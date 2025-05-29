@@ -1,6 +1,7 @@
 'use strict';
 
-export async function up(queryInterface, Sequelize) {
+module.exports = {
+  async up(queryInterface, Sequelize) {
     // Создаем таблицу categories
     await queryInterface.createTable('categories', {
       id: {
@@ -16,11 +17,11 @@ export async function up(queryInterface, Sequelize) {
         type: Sequelize.TEXT,
         allowNull: true
       },
-      created_at: {
+      createdAt: {
         type: Sequelize.DATE,
         allowNull: false
       },
-      updated_at: {
+      updatedAt: {
         type: Sequelize.DATE,
         allowNull: false
       }
@@ -60,7 +61,7 @@ export async function up(queryInterface, Sequelize) {
         allowNull: false,
         defaultValue: 'г'
       },
-      categoryId: {
+      category_id: {
         type: Sequelize.INTEGER,
         allowNull: false,
         references: {
@@ -70,15 +71,15 @@ export async function up(queryInterface, Sequelize) {
         onDelete: 'CASCADE',
         onUpdate: 'CASCADE',
       },
-      imageUrl: {
+      image_url: {
         type: Sequelize.STRING,
         allowNull: true
       },
-      createdAt: {
+      created_at: {
         type: Sequelize.DATE,
         allowNull: false
       },
-      updatedAt: {
+      updated_at: {
         type: Sequelize.DATE,
         allowNull: false
       }
@@ -86,9 +87,9 @@ export async function up(queryInterface, Sequelize) {
 
   },
 
-export async function down(queryInterface, Sequelize) {
+  async down(queryInterface, Sequelize) {
     // Удаляем таблицы в обратном порядке
     await queryInterface.dropTable('products');
     await queryInterface.dropTable('categories');
   }
-  
+};

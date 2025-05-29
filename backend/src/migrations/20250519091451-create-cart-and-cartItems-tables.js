@@ -1,6 +1,7 @@
 'use strict';
 
-export async function up(queryInterface, Sequelize) {
+module.exports = {
+  async up(queryInterface, Sequelize) {
     await queryInterface.createTable('carts', {
       id: {
         type: Sequelize.INTEGER,
@@ -30,6 +31,7 @@ export async function up(queryInterface, Sequelize) {
     });
   },
 
-export async function down(queryInterface) {
+  async down(queryInterface) {
     await queryInterface.dropTable('carts');
-  }
+  },
+};
