@@ -711,7 +711,7 @@ class PaymentStatusChecker {
     try {
       const pendingOrders = await Order.findAll({
         where: {
-          status: ['pending', 'processing_payment'],
+          status: { [Op.in]: ['pending', 'processing_payment'] },
           paykeeperId: { [Op.not]: null },
           createdAt: { [Op.gte]: Sequelize.literal(`NOW() - INTERVAL '24 HOURS'`) }
         },
@@ -790,7 +790,6 @@ class PaymentStatusChecker {
 
 class OrderController {
   constructor() {
-    this.paymentStatusChecker = PaymentStatusChecker;
     this.paymentStatusChecker = new PaymentStatusChecker();
     this.paymentStatusChecker.start();
   }
