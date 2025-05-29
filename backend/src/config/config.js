@@ -106,7 +106,7 @@ const config = {
     migrationFileExtension: '.js',
     // Для ES Modules миграций
     migrations: {
-      directory: path.resolve(__dirname, '../src/migrations'),
+      directory: path.resolve(__dirname, 'src/migrations'),
       extension: 'mjs'
     }
   },
