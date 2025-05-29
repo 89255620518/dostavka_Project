@@ -26,7 +26,6 @@ module.exports = {
       }
     });
 
-    // Добавляем индекс для имени категории
     await queryInterface.addIndex('categories', ['name']);
   },
 
