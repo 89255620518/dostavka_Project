@@ -1,56 +1,56 @@
-'use strict';
+import { DataTypes } from 'sequelize';
 
-export default = {
-  async up(queryInterface, Sequelize) {
+export default {
+  async up(queryInterface) {
     await queryInterface.createTable('users', {
       id: {
-        type: Sequelize.INTEGER,
+        type: DataTypes.INTEGER,
         autoIncrement: true,
         primaryKey: true,
       },
 
       first_name: {
-        type: Sequelize.STRING,
+        type: DataTypes.STRING,
         allowNull: false,
       },
 
       last_name: {
-        type: Sequelize.STRING,
+        type: DataTypes.STRING,
         allowNull: false,
       },
 
       password: {
-        type: Sequelize.STRING,
+        type: DataTypes.STRING,
         allowNull: false,
       },
 
       email: {
-        type: Sequelize.STRING,
+        type: DataTypes.STRING,
         allowNull: false,
         unique: true,
       },
 
       role: {
-        type: Sequelize.ENUM('user', 'admin'),
+        type: DataTypes.ENUM('user', 'admin'),
         allowNull: false,
         defaultValue: 'user',
       },
 
       phone_number: {
-        type: Sequelize.STRING,
+        type: DataTypes.STRING,
         allowNull: true,
       },
 
       created_at: {
-        type: Sequelize.DATE,
+        type: DataTypes.DATE,
         allowNull: false,
-        defaultValue: Sequelize.literal('CURRENT_TIMESTAMP')
+        defaultValue: DataTypes.literal('CURRENT_TIMESTAMP')
       },
 
       updated_at: {
-        type: Sequelize.DATE,
+        type: DataTypes.DATE,
         allowNull: false,
-        defaultValue: Sequelize.literal('CURRENT_TIMESTAMP')
+        defaultValue: DataTypes.literal('CURRENT_TIMESTAMP')
       }
     })
 
@@ -61,9 +61,7 @@ export default = {
   },
 
   async down(queryInterface, Sequelize) {
-    // Сначала удаляем индекс
     await queryInterface.removeIndex('users', 'users_email_unique');
-    // Затем удаляем таблицу
     await queryInterface.dropTable('users');
   }
 };
