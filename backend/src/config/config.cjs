@@ -1,7 +1,6 @@
 const { Sequelize } = require("sequelize");
 const dotenv = require('dotenv');
 
-// const __dirname = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config();
 
 const config = {
