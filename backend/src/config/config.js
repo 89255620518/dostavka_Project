@@ -77,6 +77,7 @@ import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
+
 // Получаем текущую директорию
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -86,8 +87,8 @@ dotenv.config({ path: path.resolve(__dirname, '../.env') });
 
 const config = {
   development: {
-    username: process.env.DB_USER || "postgres",
-    password: process.env.DB_PASSWORD || "Restart.1996",
+    username: process.env.DB_USER || "ibra",
+    password: process.env.DB_PASSWORD || "Restart1996",
     database: process.env.DB_NAME || "pominki-dostavka_db",
     host: process.env.DB_HOST || "localhost",
     port: process.env.DB_PORT || 5432,
@@ -110,8 +111,8 @@ const config = {
     }
   },
   test: {
-    username: process.env.DB_USER || "postgres",
-    password: process.env.DB_PASSWORD || "Restart.1996",
+    username: process.env.DB_USER || "ibra",
+    password: process.env.DB_PASSWORD || "Restart1996",
     database: process.env.DB_NAME || "pominki-dostavka_db",
     host: process.env.DB_HOST || "localhost",
     dialect: "postgres",
@@ -125,7 +126,7 @@ const config = {
     }
   },
   production: {
-    username: process.env.DB_USER || "postgres",
+    username: process.env.DB_USER || "ibra",
     password: process.env.DB_PASSWORD || "Restart.1996",
     database: process.env.DB_NAME || "pominki-dostavka_db",
     host: process.env.DB_HOST || "localhost",
