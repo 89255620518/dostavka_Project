@@ -1,9 +1,11 @@
-const path = require("path");
-require('dotenv').config();
+import path from 'path';
+import { config } from 'dotenv';
 
-module.exports = {
-  config: path.resolve(__dirname, "src", "config", "config.js"),
-  "models-path": path.resolve(__dirname, "src", "models"),
-  "migrations-path": path.resolve(__dirname, "src", "migrations"),
-  "seeders-path": path.resolve(__dirname, "src", "seeders"),
+config();
+
+export default {
+  config: path.resolve('src/config/config.js'),
+  'models-path': path.resolve('src/models'),
+  'migrations-path': path.resolve('src/migrations'),
+  'seeders-path': path.resolve('src/seeders'),
 };
