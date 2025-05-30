@@ -18,6 +18,7 @@ import Visibility from "@mui/icons-material/Visibility";
 import VisibilityOff from "@mui/icons-material/VisibilityOff";
 import NextLink from "next/link";
 import appService from '../api/apiNode.js';
+import CircularProgress from '@mui/material/CircularProgress';
 
 const theme = createTheme();
 
@@ -25,6 +26,7 @@ export default function SignIn() {
   const [toast, setToast] = useState(false);
   const [toastMessage, setToastMessage] = useState("Неверный email или пароль");
   const [showPassword, setShowPassword] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
 
   
@@ -42,6 +44,7 @@ export default function SignIn() {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    setIsLoading(true);
     const formData = new FormData(event.currentTarget);
 
     try {
@@ -77,8 +80,10 @@ export default function SignIn() {
         await router.push("/");
       }
     } catch (err) {
-      setToastMessage(err instanceof Error ? err.message : "Ошибка входа");
-      setToast(true);
+        setToastMessage(err instanceof Error ? err.message : "Ошибка входа");
+        setToast(true);
+    } finally {
+        setIsLoading(false); // Выключаем состояние загрузки в любом случае
     }
   };
 
@@ -207,13 +212,29 @@ export default function SignIn() {
                 ),
               }}
             />
-            <Button
+            {/* <Button
               type="submit"
               fullWidth
               variant="contained"
               sx={{ mt: 3, mb: 2 }}
             >
               Войти
+            </Button> */}
+            <Button
+              type="submit"
+              fullWidth
+              variant="contained"
+              sx={{ mt: 3, mb: 2 }}
+              disabled={isLoading} // Блокируем кнопку во время загрузки
+            >
+              {isLoading ? (
+                <>
+                  <CircularProgress size={24} color="inherit" /> {/* Индикатор загрузки */}
+                  <Box component="span" sx={{ ml: 1 }}>Загрузка...</Box> {/* Текст во время загрузки */}
+                </>
+              ) : (
+                "Войти"
+              )}
             </Button>
           </Box>
         </Box>

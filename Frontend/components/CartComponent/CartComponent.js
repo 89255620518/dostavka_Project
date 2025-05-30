@@ -89,6 +89,7 @@ const CartComponent = () => {
   const router = useRouter();
   const [cart, setCart] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [deliveryDate, setDeliveryDate] = useState(() => {
@@ -304,6 +305,7 @@ const CartComponent = () => {
   };
 
   const handleCheckout = async () => {
+    setIsLoading(true);
     let fullAddress = `${address.city}, ${address.street}, ${address.building}`;
     if (address.entrance) fullAddress += `, подъезд ${address.entrance}`;
     if (address.apartment) fullAddress += `, кв. ${address.apartment}`;
@@ -390,6 +392,7 @@ const CartComponent = () => {
       );
     } finally {
       setIsSubmitting(false);
+      setIsLoading(false);
     }
   };
 
@@ -707,7 +710,7 @@ const CartComponent = () => {
               size="large"
               fullWidth
               onClick={handleCheckout}
-              disabled={!deliveryZone || isSubmitting}
+              disabled={!deliveryZone || isSubmitting || isLoading}
               sx={{
                 backgroundColor: '#4caf50',
                 color: '#ffffff',
@@ -717,10 +720,16 @@ const CartComponent = () => {
             >
               {isSubmitting ? (
                 <CircularProgress size={24} color="inherit" />
+              ) : isLoading ? (
+                <>
+                  <CircularProgress size={24} color="inherit" /> {/* Индикатор загрузки */}
+                  <Box component="span" sx={{ ml: 1 }}>Загрузка...</Box> {/* Текст во время загрузки */}
+                </>
               ) : (
                 'Оформить заказ'
               )}
             </Button>
+           
           </Box>
         </Grid>
       </Grid>
