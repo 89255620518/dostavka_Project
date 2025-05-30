@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import styles from "./Footer.module.scss";
-
+import { Box } from "@mui/material";
 // Импорт изображений
 import Logo from "./image/logo.svg";
 import Logo2 from "./image/HorizontalLogos.png";
@@ -23,6 +23,7 @@ import img9 from "./image/footer__img9.png";
 import img10 from "./image/footer__img10.png";
 import dal from "./image/022.png";
 import bill from "./image/033.svg";
+import stylesH from '../Header/style.module.css';
 
 function Footer() {
   return (
@@ -30,14 +31,22 @@ function Footer() {
       <div className={styles.container}>
         <div className={styles.footer}>
           <div className={styles.footer__logos}>
-            <div style={{
+            {/* <div style={{
               width: '100%',
               maxWidth: '450px',
               height: '50px',
               position: 'relative'
             }}>
               <Image src={img6} alt="logo" fill />
-            </div>
+            </div> */}
+            <Box sx={{
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center'
+            }}>
+              <div className={`${stylesH.logo} ${stylesH.hover} ${stylesH.margin_logg}`} />
+            </Box>
             <div className={styles.bottom_text}>
               <Link href="/OplataPrav" className={styles.link}>Правила оплаты</Link>
               <Link href="/OplataInfo" className={styles.link}>Оплата</Link>

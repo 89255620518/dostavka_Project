@@ -33,7 +33,7 @@ const Header = () => {
             const userData = localStorage.getItem('user');
             setAccessToken(token);
             setUser(userData);
-            
+
             // Загружаем корзину только если пользователь авторизован
             if (token) {
                 const fetchCart = async () => {
