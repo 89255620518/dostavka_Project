@@ -38,7 +38,6 @@ apiClient.interceptors.response.use(
 
       try {
         const refreshToken = localStorage.getItem('refreshToken');
-        if (!refreshToken) throw new Error('No refresh token');
 
         const response = await apiClient.post('/refresh', { refreshToken });
 

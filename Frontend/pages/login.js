@@ -27,26 +27,26 @@ export default function SignIn() {
   const [showPassword, setShowPassword] = useState(false);
   const router = useRouter();
 
-  useEffect(() => {
-    const accessToken = localStorage.getItem("accessToken");
-    const user = localStorage.getItem("user");
+  // useEffect(() => {
+  //   const accessToken = localStorage.getItem("accessToken");
+  //   const user = localStorage.getItem("user");
 
-    if (accessToken && user) {
-      const userData = JSON.parse(user);
+  //   if (accessToken && user) {
+  //     const userData = JSON.parse(user);
 
-      // Здесь вы можете сохранить токены, если это необходимо
-      localStorage.setItem("accessToken", accessToken);
-      localStorage.setItem("user", user);
+  //     // Здесь вы можете сохранить токены, если это необходимо
+  //     localStorage.setItem("accessToken", accessToken);
+  //     localStorage.setItem("user", user);
 
-      if (userData.role === 'admin') {
-        router.push("/admin");
-      } else {
-        localStorage.setItem("accessToken", accessToken);
-        localStorage.setItem("user", user);
-        router.push("/");
-      }
-    }
-  }, [router]);
+  //     if (userData.role === 'admin') {
+  //       router.push("/admin");
+  //     } else {
+  //       localStorage.setItem("accessToken", accessToken);
+  //       localStorage.setItem("user", user);
+  //       router.push("/");
+  //     }
+  //   }
+  // }, [router]);
 
 
   const handleClickShowPassword = () => {
@@ -87,7 +87,7 @@ export default function SignIn() {
       localStorage.setItem("tokenData", JSON.stringify(tokenData));
 
       // Запускаем проверку токена
-      startTokenCheck();
+      // startTokenCheck();
 
       // Перенаправляем в зависимости от роли
       if (response.user.role === 'admin') {

@@ -47,7 +47,7 @@ const register = async (req, res) => {
             firstName,
             lastName,
             email,
-            password: hashedPassword,
+            password,
             phoneNumber,
             role: "user", // По умолчанию
         });
@@ -107,6 +107,7 @@ const login = async (req, res) => {
         }
 
         const isMatch = await user.comparePassword(password);
+        console.log(isMatch, 'iss')
 
         if (!isMatch) {
             return res.status(401).json({
