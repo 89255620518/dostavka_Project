@@ -158,6 +158,10 @@ export default function Register() {
                 password: values.password,
             });
 
+            localStorage.setItem('accessToken', response.accessToken);
+            localStorage.setItem('refreshToken', response.refreshToken);
+            localStorage.setItem('user', JSON.stringify(response.user));
+
             setSuccess({ isSuccess: true, message: "Пользователь успешно зарегистрирован" });
             setTimeout(() => router.push("/login"), 2000);
         } catch (err) {
