@@ -46,21 +46,21 @@
 //     return models;
 // }
 const { sequelize } = require("../config/config.cjs");
-const { initializeUserModels } = require("./Users.cjs");
-const { initializeCategoryModels } = require("./Category.cjs");
-const { initializeProductModels } = require("./Products.cjs");
-const { initializeCartModels, initializeCartItemModels } = require("./Cart.cjs");
-const { initializeOrderItemModel } = require("./OrderItems.cjs");
-const { initializeOrderModel } = require("./Orders.cjs");
+const { initializeUserModels, User } = require("./Users.cjs");
+const { initializeCategoryModels, Category } = require("./Category.cjs");
+const { initializeProductModels, Product } = require("./Products.cjs");
+const { initializeCartModels, Cart, initializeCartItemModels, CartItem } = require("./Cart.cjs");
+const { initializeOrderItemModel, OrderItem } = require("./OrderItems.cjs");
+const { initializeOrderModel, Order } = require("./Orders.cjs");
 
 async function initializeModels() {
-    const User = initializeUserModels(sequelize);
-    const Category = initializeCategoryModels(sequelize);
-    const Product = initializeProductModels(sequelize);
-    const Cart = initializeCartModels(sequelize);
-    const CartItem = initializeCartItemModels(sequelize);
-    const OrderItem = initializeOrderItemModel(sequelize);
-    const Order = initializeOrderModel(sequelize);
+    initializeUserModels(sequelize);
+    initializeCategoryModels(sequelize);
+    initializeProductModels(sequelize);
+    initializeCartModels(sequelize);
+    initializeCartItemModels(sequelize);
+    initializeOrderItemModel(sequelize);
+    initializeOrderModel(sequelize);
 
     try {
         // Для разработки можно использовать { force: true } для пересоздания таблиц

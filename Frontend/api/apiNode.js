@@ -147,14 +147,14 @@ const appService = {
     try {
       const response = await apiClient.post('/login', credentials);
 
-      if (response.data.accessToken && response.data.user) {
+      if (response.data.accessToken) {
         localStorage.setItem('accessToken', response.data.accessToken);
         localStorage.setItem('refreshToken', response.data.refreshToken);
         localStorage.setItem('user', JSON.stringify(response.data.user));
-        return response.data;
       }
 
-      throw new Error('Не получили токены от сервера');
+      console.log(response.data, 'njrty')
+      return response.data;
     } catch (error) {
       const message = error.response?.data?.message ||
         error.message ||

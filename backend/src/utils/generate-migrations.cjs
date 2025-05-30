@@ -10,7 +10,7 @@ const migrationsPath = join(__dirname, "..", "migrations"); // Убедитес�
 
 // Читаем все файлы моделей в указанной папке
 const modelFiles = readdirSync(modelsPath).filter((file) =>
-    file.endsWith(".js")
+    file.endsWith(".cjs")
 );
 
 // Для каждого файла создаем миграцию

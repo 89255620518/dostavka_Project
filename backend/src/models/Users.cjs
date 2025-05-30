@@ -72,7 +72,6 @@ const initializeUserModels = (sequelize) => {
                 validate: {
                     notEmpty: true,
                 },
-                field: 'first_name',
             },
 
             lastName: {
@@ -81,7 +80,6 @@ const initializeUserModels = (sequelize) => {
                 validate: {
                     notEmpty: true,
                 },
-                field: 'last_name',
             },
 
             password: {

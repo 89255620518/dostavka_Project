@@ -1,9 +1,6 @@
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
-// const { User } = require("../models/Users.cjs");
-const { sequelize } = require("../config/config.cjs");
-const { initializeUserModels } = require("../models/Users.cjs");
-const User = initializeUserModels(sequelize);
+const { User } = require("../models/Users.cjs");
 const { body, validationResult } = require("express-validator");
 const { generateTokens } = require("../utils/token.cjs");
 
