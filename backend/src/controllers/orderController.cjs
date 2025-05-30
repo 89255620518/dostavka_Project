@@ -713,7 +713,7 @@ class PaymentStatusChecker {
         where: {
           status: { [Op.in]: ['pending', 'processing_payment'] },
           paykeeperId: { [Op.not]: null },
-          createdAt: { [Op.gte]: Sequelize.literal(`NOW() - INTERVAL '24 HOURS'`) }
+          created_at: { [Op.gte]: Sequelize.literal(`NOW() - INTERVAL '24 HOURS'`) }
         },
         limit: 100,
         order: [['created_at', 'ASC']]

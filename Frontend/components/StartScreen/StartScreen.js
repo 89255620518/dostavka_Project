@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { Container } from "@mui/material";
 import Box from "@mui/material/Box";
 import Image from 'next/image';
-import banner from '../../public/Image/Баннер.png';
 
 import style from './style.module.css'
 import Link from 'next/link'
@@ -13,7 +12,6 @@ export const StartScreen = () => {
     return (
         <Container className={style.container}>
             <Box>
-                <Image src={banner} className={style.container_img} />
                 <Box className={style.box}>
                     <div className={style.border} />
                     <h3 className={style.title}>Доставка поминальных обедов</h3>

@@ -71,13 +71,15 @@ const initializeOrderModel = (sequelize) => {
             paykeeperId: {
                 type: DataTypes.STRING,
                 allowNull: true,
+                field: 'paykeeper_id',
             },
             paidAt: {
                 type: DataTypes.DATE,
                 allowNull: true,
                 validate: {
                     isDate: true // Добавлена валидация
-                }
+                },
+                field: 'paid_at',
             },
         },
         {

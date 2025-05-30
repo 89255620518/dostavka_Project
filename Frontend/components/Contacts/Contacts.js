@@ -18,7 +18,7 @@ export const Contacts = () => {
                     <p className={styles.work__time}>с 11:00 до 23:00</p>
                     <p className={styles.description}>Без выходных</p>
                     <p className={styles.contact__title}>Адрес:</p>
-                    <p className={styles.address}>г. Москва, ул. Салтыковская,<br /> дом. 49а</p>
+                    <p className={styles.address}>г. Москва, ул. Салтыковская,<br /> дом. 49А</p>
                     <p className={styles.contact__title}>Свяжитесь с нами:</p>
                     <p className={styles.contacts}>
                         <PhoneIcon className={styles.icon} />

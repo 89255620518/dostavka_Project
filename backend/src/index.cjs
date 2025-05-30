@@ -106,7 +106,8 @@ app.use("/api/carts", require("./routes/cartRoutes.cjs"));
 app.use("/api/orders", require("./routes/orderRoutes.cjs"));
 
 // Инициализация моделей
-require("./models/initializeModels.cjs");
+const { initializeModels } = require("./models/initializeModels.cjs");
+initializeModels();
 
 const start = async () => {
     try {

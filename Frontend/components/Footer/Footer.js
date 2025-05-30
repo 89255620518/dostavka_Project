@@ -60,7 +60,7 @@ function Footer() {
               <div className={styles.footer__info_item_geo}>
                 <Image src={Geol} alt="svg" width={20} height={20} />
                 <p className={styles.footer__info_item_geo_text}>
-                  г. Москва, ул. Салтыковская, д. 49а
+                  г. Москва, ул. Салтыковская, д. 49А
                 </p>
               </div>
 

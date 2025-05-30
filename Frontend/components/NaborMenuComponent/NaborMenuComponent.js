@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import styles from './style.module.css';
-import { Container, Modal, Avatar } from "@mui/material";
+import { Container, Modal, Avatar, Snackbar, Alert } from "@mui/material";
 import Box from "@mui/material/Box";
 import Link from "next/link";
 import appService from "../../api/apiNode";
@@ -200,7 +200,28 @@ export const NaborMenuComponent = () => {
     const [products, setProducts] = useState([]);
     const [cartItems, setCartItems] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [accessToken, setAccessToken] = useState(null);
+    const [snackbar, setSnackbar] = useState({
+        open: false,
+        message: "",
+        severity: "info"
+    });
     const router = useRouter();
+
+    const showNotification = (message, severity = "info") => {
+        setSnackbar({
+            open: true,
+            message,
+            severity
+        });
+    };
+
+    const handleCloseSnackbar = (event, reason) => {
+        if (reason === 'clickaway') {
+        return;
+        }
+        setSnackbar(prev => ({ ...prev, open: false }));
+    };
 
     // Загрузка продуктов и корзины
     useEffect(() => {
@@ -228,6 +249,7 @@ export const NaborMenuComponent = () => {
 
                 if (typeof window !== 'undefined') {
                     const token = localStorage.getItem('accessToken');
+                    setAccessToken(token);
 
                     if (token) {
                     // Загрузка корзины с сервера
@@ -254,6 +276,13 @@ export const NaborMenuComponent = () => {
     };
 
     const addToCart = async (product) => {
+        if (!accessToken) {
+            showNotification("Для добавления товаров в корзину необходимо авторизоваться", "warning");
+            setTimeout(() => {
+                router.push('/login');
+            }, 300);
+            return
+        }
         try {
             await appService.addToCart(product.id);
             const newQuantity = getItemQuantity(product.id) + 1;
@@ -268,12 +297,18 @@ export const NaborMenuComponent = () => {
                     )
                     : [...prevItems, { productId: product.id, quantity: 1, product }];
             });
+            showNotification("Товар добавлен в корзину", "success");
         } catch (error) {
             console.error("Ошибка добавления в корзину:", error);
+            showNotification("Ошибка при добавлении в корзину", "error");
         }
     };
 
     const removeFromCart = async (product) => {
+        if (!accessToken) {
+            showNotification("Для изменения корзины необходимо авторизоваться", "warning");
+            return;
+        }
         try {
             const currentQuantity = getItemQuantity(product.id);
 
@@ -281,6 +316,7 @@ export const NaborMenuComponent = () => {
                 // Удаляем товар из корзины
                 await appService.removeFromCart(product.id);
                 setCartItems(prevItems => prevItems.filter(item => item.productId !== product.id));
+                showNotification("Товар удален из корзины", "info");
             } else {
                 // Уменьшаем количество
                 const newQuantity = currentQuantity - 1;
@@ -296,6 +332,7 @@ export const NaborMenuComponent = () => {
             }
         } catch (error) {
             console.error("Ошибка удаления из корзины:", error);
+            showNotification("Ошибка при удалении из корзины", "error");
         }
     };
 
@@ -378,6 +415,20 @@ export const NaborMenuComponent = () => {
                     );
                 })}
             </Box>
+            <Snackbar
+                open={snackbar.open}
+                autoHideDuration={6000}
+                onClose={handleCloseSnackbar}
+                anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+            >
+                <Alert
+                onClose={handleCloseSnackbar}
+                severity={snackbar.severity}
+                sx={{ width: '100%' }}
+                >
+                {snackbar.message}
+                </Alert>
+            </Snackbar>
         </Container>
     );
 };
