@@ -161,7 +161,7 @@
     line-height: 19px;
     color: #2A2A2A;
     cursor: pointer;
-    padding-top: 24px;
+    padding-top: 24px !important;
 }
 
 @media screen and (max-width: 500px) {

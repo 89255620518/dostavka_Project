@@ -33,7 +33,14 @@ const CartItem = ({ dish, count, onUpdate, onRemove }) => {
 
   return (
     <Box className={styles.box}>
-      <Image src={dish.imageUrl} alt={dish.name} className={styles.image} />
+      <Image
+        src={dish.imageUrl}
+        alt={dish.name}
+        className={styles.image}
+        width={126}
+        height={126}
+        unoptimized
+      />
       <div>
         <h4 className={styles.title}>{dish.name}</h4>
         <span className={styles.weight}>{dish.weight}{dish.unit}</span>

@@ -393,8 +393,6 @@ const CartComponent = () => {
     }
   };
 
-  console.log(orderSuccess, 'ordersuc')
-
   const formatDeliveryDate = (date) => {
     if (isToday(date)) {
       return `Сегодня, ${format(date, 'HH:mm')}`;
