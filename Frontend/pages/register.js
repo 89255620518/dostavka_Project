@@ -147,6 +147,8 @@ export default function Register() {
         }
 
         try {
+            localStorage.getItem('accessToken', response.accessToken);
+            localStorage.getItem('refreshToken', response.refreshToken);
 
             const phoneToSend = values.phoneNumber.replace(/\D/g, '');
 
@@ -160,7 +162,6 @@ export default function Register() {
 
             localStorage.setItem('accessToken', response.accessToken);
             localStorage.setItem('refreshToken', response.refreshToken);
-            localStorage.setItem('user', JSON.stringify(response.user));
 
             setSuccess({ isSuccess: true, message: "Пользователь успешно зарегистрирован" });
             setTimeout(() => router.push("/login"), 2000);
