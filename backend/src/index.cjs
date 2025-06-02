@@ -29,7 +29,13 @@ uploadDirs.forEach(dir => {
 // Middleware
 app.use(cors());
 app.use(express.json());
-app.use("/uploads", express.static(UPLOADS_DIR));
+app.use('/uploads', (req, res, next) => {
+    if (req.secure) {
+        next();
+    } else {
+        res.redirect(301, `https://${req.headers.host}${req.url}`);
+    }
+}, express.static('uploads'));
 
 // Подключаем маршруты (обратите внимание на расширения .js)
 app.use("/api", require("./routes/authRoutes.cjs"));
