@@ -2,7 +2,7 @@
 import axios from 'axios';
 
 // Базовый URL API сервера
-const API_URL = 'http://194.58.126.63:3001/api/';
+const API_URL = 'https://dostavka-pominki.ru/api/';
 // const API_URL = 'http://localhost:3001/api/';
 
 // Создаем экземпляр axios с базовыми настройками
