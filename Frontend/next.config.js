@@ -1,7 +1,11 @@
 module.exports = {
   reactStrictMode: true,
+  images: {
+    unoptimized: true, // Отключает встроенную оптимизацию (если нужно)
+    domains: ['dostavka-pominki.ru'], // Разрешает загрузку изображений с вашего домена
+  },
   compiler: {
-    emotion: true, // Включаем поддержку Emotion
+    emotion: true,
   },
   webpack: (config) => {
     config.resolve.alias = {
