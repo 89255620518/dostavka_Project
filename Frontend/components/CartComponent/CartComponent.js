@@ -729,7 +729,6 @@ const CartComponent = () => {
                 'Оформить заказ'
               )}
             </Button>
-           
           </Box>
         </Grid>
       </Grid>

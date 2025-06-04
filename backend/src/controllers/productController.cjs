@@ -48,7 +48,8 @@ const createProduct = async (req, res) => {
 
         let imageUrl = null;
         if (req.file) {
-            imageUrl = `${req.protocol}://${req.get('host')}/uploads/products/${req.file.filename}`;
+            // imageUrl = `${req.protocol}://${req.get('host')}/uploads/products/${req.file.filename}`;
+            imageUrl = `https://dostavka-pominki.ru/uploads/products/${req.file.filename}`;
         }
         // const imageUrl = `${req.protocol}://${req.get('host')}/uploads/products/${req.file.filename}`;
 

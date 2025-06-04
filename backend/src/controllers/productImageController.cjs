@@ -52,7 +52,8 @@ const addProductImage = async (req, res) => {
             }
 
             // Сохраняем ссылку на новое изображение
-            const imageUrl = `${req.protocol}://${req.get('host')}/uploads/products/${req.file.filename}`;
+            // const imageUrl = `${req.protocol}://${req.get('host')}/uploads/products/${req.file.filename}`;
+            const imageUrl = `https://dostavka-pominki.ru/uploads/products/${req.file.filename}`;
             await product.update({ imageUrl });
 
             return res.status(201).json({
@@ -119,7 +120,8 @@ const uploadProductImage = async (req, res) => {
             }
 
             // Обновляем ссылку на изображение
-            const newImageUrl = `${req.protocol}://${req.get('host')}/uploads/products/${req.file.filename}`;
+            // const newImageUrl = `${req.protocol}://${req.get('host')}/uploads/products/${req.file.filename}`;
+            const newImageUrl = `https://dostavka-pominki.ru/uploads/products/${req.file.filename}`;
             await product.update({ imageUrl: newImageUrl });
 
             return res.json({
