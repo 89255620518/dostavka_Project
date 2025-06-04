@@ -8,7 +8,12 @@ const { productUpload } = require("../middlewares/uploadMiddleware.cjs");
 // const __filename = fileURLToPath(import.meta.url);
 // const __dirname = path.dirname(__filename);
 
-
+const getBaseUrl = (req) => {
+  if (process.env.NODE_ENV === 'production') {
+    return 'https://dostavka-pominki.ru';
+  }
+  return `${req.protocol}://${req.get('host')}`;
+};
 
 const addProductImage = async (req, res) => {
     productUpload.single("image")(req, res, async (err) => {
@@ -53,7 +58,7 @@ const addProductImage = async (req, res) => {
 
             // Сохраняем ссылку на новое изображение
             // const imageUrl = `${req.protocol}://${req.get('host')}/uploads/products/${req.file.filename}`;
-            const imageUrl = `https://dostavka-pominki.ru/uploads/products/${req.file.filename}`;
+            const imageUrl = `${getBaseUrl}/uploads/products/${req.file.filename}`;
             await product.update({ imageUrl });
 
             return res.status(201).json({
@@ -121,7 +126,7 @@ const uploadProductImage = async (req, res) => {
 
             // Обновляем ссылку на изображение
             // const newImageUrl = `${req.protocol}://${req.get('host')}/uploads/products/${req.file.filename}`;
-            const newImageUrl = `https://dostavka-pominki.ru/uploads/products/${req.file.filename}`;
+            const newImageUrl = `${getBaseUrl}/uploads/products/${req.file.filename}`;
             await product.update({ imageUrl: newImageUrl });
 
             return res.json({
