@@ -48,16 +48,34 @@ app.use("/api/orders", require("./routes/orderRoutes.cjs"));
 const { initializeModels } = require("./models/initializeModels.cjs");
 initializeModels();
 
+// const start = async () => {
+//     try {
+//         await sequelize.authenticate();
+//         await sequelize.sync();
+//         app.listen(PORT, "0.0.0.0", () => {
+//             console.log(`Server is running on http://0.0.0.0:${PORT}`);
+//         });
+//     } catch (error) {
+//         console.error("Database connection error:", error);
+//     }
+// };
 const start = async () => {
-    try {
-        await sequelize.authenticate();
-        await sequelize.sync();
-        app.listen(PORT, "0.0.0.0", () => {
-            console.log(`Server is running on http://0.0.0.0:${PORT}`);
-        });
-    } catch (error) {
-        console.error("Database connection error:", error);
-    }
+  try {
+    await sequelize.authenticate();
+    await sequelize.sync() ;
+// Настройки SSL
+  const options = {
+    key: fs.readFileSync('/etc/letsencrypt/live/dostavka-pominki.ru/privkey.pem'),
+    cert: fs.readFileSync('/etc/letsencrypt/live/dostavka-pominki.ru/fullchain.pem')
+  };
+
+    // Создаем HTTPS сервер
+    https.createServer(options, app).listen(3001, "0.0.0.0", () => {
+      console. log(`Server is running on https://0.0.0.0:$(PORT}`);
+    }) ;
+  } catch (error) {
+    console.error ("Unable to connect to the database: ", error);
+  }
 };
 
 start();
