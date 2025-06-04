@@ -8,12 +8,7 @@ const { sequelize } = require("../config/config.cjs");
 
 // const __filename = fileURLToPath(import.meta.url);
 // const __dirname = path.dirname(__filename);
-const getBaseUrl = (req) => {
-  if (process.env.NODE_ENV === 'production') {
-    return 'https://dostavka-pominki.ru';
-  }
-  return `${req.protocol}://${req.get('host')}`;
-};
+
 
 const createProduct = async (req, res) => {
     // Валидация
@@ -55,7 +50,7 @@ const createProduct = async (req, res) => {
         let imageUrl = null;
         if (req.file) {
             // imageUrl = `${req.protocol}://${req.get('host')}/uploads/products/${req.file.filename}`;
-            imageUrl = `${getBaseUrl}/uploads/products/${req.file.filename}`;
+            imageUrl = `https://dostavka-pominki.ru/uploads/products/${req.file.filename}`;
         }
         // const imageUrl = `${req.protocol}://${req.get('host')}/uploads/products/${req.file.filename}`;
 
