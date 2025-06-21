@@ -1,5 +1,5 @@
-const { Model, DataTypes, Sequelize } =  require("sequelize");
-const bcrypt =  require("bcryptjs");
+const { Model, DataTypes } = require("sequelize");
+const bcrypt = require("bcryptjs");
 
 
 class User extends Model {

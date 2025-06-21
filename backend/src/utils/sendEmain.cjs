@@ -1,5 +1,4 @@
 const nodemailer = require("nodemailer");
-const { OrderStatus } = require("../models/Orders.cjs");
 
 const sendEmail = async (orderDetails) => {
   try {
@@ -15,7 +14,7 @@ const sendEmail = async (orderDetails) => {
 
     // Определяем статус оплаты
     const paymentStatus = orderDetails.status === 'paid' ? 'Оплачен' : 'Не оплачен';
-    const paymentDetails = orderDetails.status === 'paid' 
+    const paymentDetails = orderDetails.status === 'paid'
       ? ` (ID платежа: ${orderDetails.paykeeperId}, Дата оплаты: ${orderDetails.paidAt})`
       : '';
 
@@ -25,20 +24,20 @@ const sendEmail = async (orderDetails) => {
     emailText += `Почта пользователя: ${orderDetails.email}\n`;
     emailText += `Дата и время доставки: ${orderDetails.deliveryDate} в ${orderDetails.deliveryTime}\n`;
     emailText += `Адрес доставки: ${orderDetails.deliveryAddress}\n`;
-    
+
     if (orderDetails.comment) {
       emailText += `Комментарий к заказу: ${orderDetails.comment}\n\n`;
     }
-    
+
     emailText += `Заказы:\n\n`;
-    
+
     orderDetails.orders.forEach((order, index) => {
       emailText += `Заказ ${index + 1}:\n`;
       emailText += `Название: ${order.name}\n`;
       emailText += `Количество: ${order.quantity}\n`;
       emailText += `Сумма: ${order.price * order.quantity} руб.\n\n`;
     });
-    
+
     emailText += `Общая сумма: ${orderDetails.totalAmount} руб.\n`;
     emailText += `Статус оплаты: ${paymentStatus}${paymentDetails}`;
 
