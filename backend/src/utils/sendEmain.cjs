@@ -33,26 +33,47 @@ const sendEmail = async (orderDetails) => {
       ? ` (ID платежа: ${orderDetails.paykeeperId}, Дата оплаты: ${orderDetails.paidAt})` 
       : '';
 
-    const emailText = `
-      Заказ на доставку от ${orderDetails.firstName} ${orderDetails.lastName}
-      Телефон: ${orderDetails.phone}
-      Email: ${orderDetails.email}
-      Дата и время доставки: ${orderDetails.deliveryDate} в ${orderDetails.deliveryTime}
-      Адрес доставки: ${orderDetails.deliveryAddress}
-      ${orderDetails.comment ? `Комментарий: ${orderDetails.comment}\n` : ''}
+    // const emailText = `
+    //   Заказ на доставку от ${orderDetails.firstName} ${orderDetails.lastName}
+    //   Телефон: ${orderDetails.phone}
+    //   Email: ${orderDetails.email}
+    //   Дата и время доставки: ${orderDetails.deliveryDate} в ${orderDetails.deliveryTime}
+    //   Адрес доставки: ${orderDetails.deliveryAddress}
+    //   ${orderDetails.comment ? `Комментарий: ${orderDetails.comment}\n` : ''}
 
-      Детали заказа:
-      ${orderDetails.orders.map((order, index) => `
-        Заказ ${index + 1}:
-        Название: ${order.name}
-        Количество: ${order.quantity}
-        Цена: ${order.price} руб.
-        Сумма: ${order.price * order.quantity} руб.
-      `).join('\n')}
+    //   Детали заказа:
+    //   ${orderDetails.orders.map((order, index) => `
+    //     Заказ ${index + 1}:
+    //     Название: ${order.name}
+    //     Количество: ${order.quantity}
+    //     Цена: ${order.price} руб.
+    //     Сумма: ${order.price * order.quantity} руб.
+    //   `).join('\n')}
 
-      Итого: ${orderDetails.totalAmount} руб.
-      Статус оплаты: ${paymentStatus}${paymentDetails}
-    `.replace(/^ +/gm, ''); // Удаляем лишние пробелы
+    //   Итого: ${orderDetails.totalAmount} руб.
+    //   Статус оплаты: ${paymentStatus}${paymentDetails}
+    // `.replace(/^ +/gm, ''); // Удаляем лишние пробелы
+    let emailText = `Заказ на доставку от ${orderDetails.firstName} ${orderDetails.lastName}\n`;
+    emailText += `Телефон пользователя: ${orderDetails.phone}\n`;
+    emailText += `Почта пользователя: ${orderDetails.email}\n`;
+    emailText += `Дата и время доставки: ${orderDetails.deliveryDate} в ${orderDetails.deliveryTime}\n`;
+    emailText += `Адрес доставки: ${orderDetails.deliveryAddress}\n`;
+    
+    if (orderDetails.comment) {
+      emailText += `Комментарий к заказу: ${orderDetails.comment}\n\n`;
+    }
+    
+    emailText += `Заказы:\n\n`;
+    
+    orderDetails.orders.forEach((order, index) => {
+      emailText += `Заказ ${index + 1}:\n`;
+      emailText += `Название: ${order.name}\n`;
+      emailText += `Количество: ${order.quantity}\n`;
+      emailText += `Сумма: ${order.price * order.quantity} руб.\n\n`;
+    });
+    
+    emailText += `Общая сумма: ${orderDetails.totalAmount} руб.\n`;
+    emailText += `Статус оплаты: ${paymentStatus}${paymentDetails}`;
 
     // 4. Отправка письма
     const info = await transporter.sendMail({
