@@ -11,6 +11,7 @@ const PAYKEEPER_URL = "https://tyteda-1.server.paykeeper.ru";
 const PAYKEEPER_USER = "admin";
 const PAYKEEPER_PASSWORD = "1234567Asd!";
 
+
 class PaymentStatusChecker {
   constructor() {
     this.intervalId = null;
@@ -183,21 +184,21 @@ class OrderController {
       });
 
       const orderDetails = {
-        firstName,
-        lastName,
-        phone,
-        email,
-        deliveryDate,
-        deliveryTime,
+        firstName: user.firstName || 'Не указано',
+        lastName: user.lastName || 'Не указано',
+        phone: user.phoneNumber || 'Не указан',
+        email: user.email,
+        deliveryDate: new Date(deliveryTime).toLocaleDateString(),
+        deliveryTime: new Date(deliveryTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         deliveryAddress,
         orders: cart.map(item => ({
-          name,
-          quantity,
-          price,
+          name: item.name,
+          quantity: item.quantity,
+          price: item.price,
         })),
         totalAmount,
-        comment,
-        status,
+        comment: req.body.comment,
+        status: 'pending'
       };
 
       try {
