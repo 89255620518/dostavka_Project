@@ -122,8 +122,12 @@ class PaymentStatusChecker {
 
 class OrderController {
   constructor() {
-    this.paymentStatusChecker = new PaymentStatusChecker();
-    this.paymentStatusChecker.start();
+    try {
+      this.paymentStatusChecker = new PaymentStatusChecker();
+      this.paymentStatusChecker.start();
+    } catch (error) {
+      console.error('Ошибка инициализации PaymentStatusChecker:', error);
+    }
   }
 
   async createOrder(req, res) {
@@ -196,7 +200,12 @@ class OrderController {
         status: 'pending'
       };
 
-      await sendEmail(orderDetails);
+      try {
+        await sendEmail(orderDetails);
+      } catch (emailError) {
+        console.error('Ошибка отправки email:', emailError);
+        // Продолжаем работу, так как email не критичен для создания заказа
+      }
       await transaction.commit();
 
       const response = {
