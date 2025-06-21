@@ -78,7 +78,7 @@ const SMTP_PASS = "jM9iU6nF9icM8tX0";
 //   }
 // };
 
-export const sendEmail = async (orderDetails) => {
+const sendEmail = async (orderDetails) => {
   try {
     const transporter = nodemailer.createTransport({
       host: "server61.hosting.reg.ru",
