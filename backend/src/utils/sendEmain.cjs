@@ -120,8 +120,8 @@ export const sendEmail = async (orderDetails) => {
     emailText += `Статус оплаты: ${paymentStatus}${paymentDetails}`;
 
     const info = await transporter.sendMail({
-      from: `"Shashlandia" <${process.env.SMTP_USER}>`,
-      to: process.env.SMTP_USER, // Отправляем письмо себе (админу)
+      from: `"Dostavka-Pominki" <${SMTP_USER}>`,
+      to: SMTP_USER, // Отправляем письмо себе (админу)
       subject: `Новый заказ от ${orderDetails.firstName} ${orderDetails.lastName}`,
       text: emailText,
     });
