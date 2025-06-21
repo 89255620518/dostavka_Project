@@ -183,21 +183,21 @@ class OrderController {
       });
 
       const orderDetails = {
-        firstName: user.firstName || 'Не указано',
-        lastName: user.lastName || 'Не указано',
-        phone: user.phoneNumber || 'Не указан',
-        email: user.email,
-        deliveryDate: new Date(deliveryTime).toLocaleDateString(),
-        deliveryTime: new Date(deliveryTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        firstName,
+        lastName,
+        phone,
+        email,
+        deliveryDate,
+        deliveryTime,
         deliveryAddress,
         orders: cart.map(item => ({
-          name: item.name,
-          quantity: item.quantity,
-          price: item.price,
+          name,
+          quantity,
+          price,
         })),
         totalAmount,
-        comment: req.body.comment,
-        status: 'pending'
+        comment,
+        status,
       };
 
       try {
