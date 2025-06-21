@@ -1,13 +1,17 @@
 const nodemailer = require("nodemailer");
 
-const SMTP_USER = "orders@tyteda.ru";
-const SMTP_PASS = "jM9iU6nF9icM8tX0";
+// const SMTP_USER = "orders@tyteda.ru";
+// const SMTP_PASS = "jM9iU6nF9icM8tX0";
+
+const SMTP_USER = "ibra001@ibrokhim.ru";
+const SMTP_PASS = "Restart%1996";
 
 const sendEmail = async (orderDetails) => {
   try {
     // 1. Настройка транспорта с дополнительными параметрами
     const transporter = nodemailer.createTransport({
-      host: "server61.hosting.reg.ru",
+      // host: "server61.hosting.reg.ru",
+      host: "smtp.beget.com",
       port: 465,
       secure: true, // true для порта 465
       auth: {
