@@ -7,8 +7,8 @@ const sendEmail = async (orderDetails) => {
       port: 465,
       secure: true,
       auth: {
-        user: process.env.SMTP_USER,
-        pass: process.env.SMTP_PASS,
+        user: "orders@tyteda.ru",
+        pass: "jM9iU6nF9icM8tX0",
       },
     });
 
