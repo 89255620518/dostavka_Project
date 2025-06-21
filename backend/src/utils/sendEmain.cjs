@@ -1,22 +1,15 @@
 const nodemailer = require("nodemailer");
 
-// const SMTP_USER = "orders@tyteda.ru";
-// const SMTP_PASS = "jM9iU6nF9icM8tX0";
-
-const SMTP_USER = "ibra001@ibrokhim.ru";
-const SMTP_PASS = "Restart%1996";
-
 const sendEmail = async (orderDetails) => {
   try {
     // 1. Настройка транспорта с дополнительными параметрами
     const transporter = nodemailer.createTransport({
-      // host: "server61.hosting.reg.ru",
-      host: "smtp.beget.com",
+      host: "server61.hosting.reg.ru",
       port: 465,
       secure: true, // true для порта 465
       auth: {
-        user: SMTP_USER,
-        pass: SMTP_PASS
+        user: process.env.SMTP_USER,
+        pass: process.env.SMTP_PASS,
       },
       tls: {
         rejectUnauthorized: false // На случай проблем с сертификатом
@@ -63,8 +56,8 @@ const sendEmail = async (orderDetails) => {
 
     // 4. Отправка письма
     const info = await transporter.sendMail({
-      from: `"Поминки-Доставка" <${SMTP_USER}>`, // Исправлено: используем SMTP_USER вместо process.env
-      to: SMTP_USER, // Исправлено: отправляем на тот же адрес
+      from: `"Поминки-Доставка" <${process.env.SMTP_USER}>`, // Исправлено: используем SMTP_USER вместо process.env
+      to: process.env.SMTP_USER, // Исправлено: отправляем на тот же адрес
       subject: `Новый заказ от ${orderDetails.firstName} ${orderDetails.lastName}`,
       text: emailText,
       html: `<pre>${emailText}</pre>` // Добавляем HTML версию для лучшей читаемости
