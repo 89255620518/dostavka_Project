@@ -14,7 +14,8 @@ const PORT = process.env.PORT || 3001;
 const { sequelize } = require("./config/config.cjs");
 
 // Создаём директории для загрузок
-const UPLOADS_DIR = path.join(__dirname, "..", "uploads");
+// const UPLOADS_DIR = path.join(__dirname, "..", "uploads");
+const UPLOADS_DIR = "/var/www/uploads";
 const uploadDirs = [
     path.join(UPLOADS_DIR, "products"),
     path.join(UPLOADS_DIR, "categories")
