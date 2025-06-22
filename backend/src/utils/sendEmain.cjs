@@ -3,7 +3,7 @@ const nodemailer = require("nodemailer");
 const sendEmail = async (orderDetails) => {
   // Конфигурация SMTP (аналогичная Django-настройкам)
   const smtpConfig = {
-    host: "server61.hosting.reg.ru",
+    host: "mx1.hosting.reg.ru",
     port: 465, // Используем порт 465 как в рабочих настройках
     secure: true, // SSL как в EMAIL_USE_SSL = True
     auth: {
