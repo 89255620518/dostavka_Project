@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import {
   TextField,
   Box,
@@ -47,18 +47,17 @@ function Categories() {
     };
 
     loadCategories();
-  }, []);
+  }, [handleError]);
 
-  const handleError = (error, defaultMessage) => {
+  const handleError = useCallback((error, defaultMessage) => {
     const errorMessage = error.message || defaultMessage;
     setError(errorMessage);
     showSnackbar(errorMessage, "error");
 
-    // Перенаправление при 401 ошибке
     if (error.response?.status === 401) {
       setTimeout(() => router.push('/login'), 2000);
     }
-  };
+  }, [router]);
 
   const showSnackbar = (message, severity = "success") => {
     setSnackbar({ open: true, message, severity });
