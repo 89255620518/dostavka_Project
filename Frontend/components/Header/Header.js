@@ -53,9 +53,23 @@ const Header = () => {
     // Обновление счетчика корзины
     useEffect(() => {
         if (accessToken) {
-            dispatch(setCounter(cartItems.length));
+            loadCart();
         }
-    }, [cartItems.length, dispatch, accessToken]);
+    }, []);
+
+    const loadCart = async () => {
+        try {
+            const cartData = await appService.getCart();
+            setCartCount(cartData.items.length);
+        } catch (error) {
+            console.error("Ошибка загрузки корзины:", error);
+        }
+    };
+
+    // Обновляем корзину при изменении (например, после добавления товара)
+    const updateCartCount = (newCount) => {
+        setCartCount(newCount);
+    };
 
     // Эффект для фиксированного хедера при скролле
     useEffect(() => {
