@@ -1,6 +1,5 @@
 import styles from './style.module.css'
 import { Container, Box, Typography } from "@mui/material";
-import style from "../About/style.module.css";
 import PhoneIcon from '@mui/icons-material/Phone';
 import EmailIcon from '@mui/icons-material/Email';
 
