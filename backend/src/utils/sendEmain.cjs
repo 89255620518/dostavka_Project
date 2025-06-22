@@ -1,79 +1,144 @@
 const nodemailer = require("nodemailer");
 
 const sendEmail = async (orderDetails) => {
+  // Конфигурация SMTP (аналогичная Django-настройкам)
+  const smtpConfig = {
+    host: "server61.hosting.reg.ru",
+    port: 465, // Используем порт 465 как в рабочих настройках
+    secure: true, // SSL как в EMAIL_USE_SSL = True
+    auth: {
+      user: "orders@tyteda.ru",
+      pass: "jM9iU6nF9icM8tX0"
+    },
+    tls: {
+      rejectUnauthorized: false // Игнорируем ошибки сертификата
+    },
+    connectionTimeout: 10000,
+    socketTimeout: 15000,
+    logger: true,
+    debug: true
+  };
+
+  // Создаем транспорт один раз (можно вынести наружу для reuse)
+  const transporter = nodemailer.createTransport(smtpConfig);
+
   try {
-    // 1. Настройка транспорта с явными параметрами
-    const transporter = nodemailer.createTransport({
-      host: "server61.hosting.reg.ru",
-      port: 587,
-      secure: false,
-      auth: {
-        user: "orders@tyteda.ru",  // Прямое указание логина
-        pass: "jM9iU6nF9icM8tX0"   // Прямое указание пароля
-      },
-      tls: {
-        rejectUnauthorized: false
-      },
-      connectionTimeout: 10000,
-      socketTimeout: 10000,
-      logger: true,
-      debug: true
-    });
+    // 1. Проверка соединения с расширенным логгированием
+    await transporter.verify();
+    console.log("SMTP подключение успешно установлено");
 
-    console.log("Используем SMTP:", "orders@tyteda.ru");
+    // 2. Формирование письма с улучшенной структурой
+    const formatMoney = (amount) => 
+      new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB' }).format(amount);
 
-    // 2. Проверка соединения с SMTP сервером
-    try {
-      await transporter.verify();
-      console.log("SMTP соединение успешно проверено");
-    } catch (verifyError) {
-      console.error("Ошибка проверки SMTP:", verifyError);
-      throw new Error("Не удалось подключиться к SMTP серверу");
-    }
-
-    // 3. Формирование содержимого письма
     const paymentStatus = orderDetails.status === 'paid' ? 'Оплачен' : 'Не оплачен';
     
-    let emailText = `Заказ на доставку от ${orderDetails.firstName} ${orderDetails.lastName}\n`;
-    emailText += `Телефон пользователя: ${orderDetails.phone}\n`;
-    emailText += `Почта пользователя: ${orderDetails.email}\n`;
-    emailText += `Дата и время доставки: ${orderDetails.deliveryDate} в ${orderDetails.deliveryTime}\n`;
-    emailText += `Адрес доставки: ${orderDetails.deliveryAddress}\n`;
-    
-    if (orderDetails.comment) {
-      emailText += `Комментарий к заказу: ${orderDetails.comment}\n\n`;
-    }
-    
-    emailText += `Заказы:\n\n`;
-    
-    orderDetails.orders.forEach((order, index) => {
-      emailText += `Заказ ${index + 1}:\n`;
-      emailText += `Название: ${order.name}\n`;
-      emailText += `Количество: ${order.quantity}\n`;
-      emailText += `Сумма: ${order.price * order.quantity} руб.\n\n`;
-    });
-    
-    emailText += `Общая сумма: ${orderDetails.totalAmount} руб.\n`;
-    emailText += `Статус оплаты: ${paymentStatus}`;
+    // Текстовая версия
+    let textContent = [
+      `Заказ на доставку от ${orderDetails.firstName} ${orderDetails.lastName}`,
+      `Телефон: ${orderDetails.phone}`,
+      `Email: ${orderDetails.email}`,
+      `Дата/время доставки: ${orderDetails.deliveryDate} в ${orderDetails.deliveryTime}`,
+      `Адрес: ${orderDetails.deliveryAddress}`,
+      ...(orderDetails.comment ? [`Комментарий: ${orderDetails.comment}`] : []),
+      '',
+      'Состав заказа:',
+      ...orderDetails.orders.map((order, i) => [
+        `${i+1}. ${order.name}`,
+        `Кол-во: ${order.quantity}`,
+        `Цена: ${formatMoney(order.price)}`,
+        `Сумма: ${formatMoney(order.price * order.quantity)}`,
+        ''
+      ].join('\n')),
+      `Итого: ${formatMoney(orderDetails.totalAmount)}`,
+      `Статус оплаты: ${paymentStatus}`
+    ].join('\n');
 
-    // 4. Отправка письма
-    const info = await transporter.sendMail({
-      from: `"Поминки-Доставка" <orders@tyteda.ru>`,  // Прямое указание отправителя
-      to: "orders@tyteda.ru",                         // Прямое указание получателя
-      subject: `Новый заказ от ${orderDetails.firstName} ${orderDetails.lastName}`,
-      text: emailText,
-      html: `<pre>${emailText}</pre>`
+    // HTML-версия (более читаемая)
+    let htmlContent = `
+      <div style="font-family: Arial, sans-serif; line-height: 1.6;">
+        <h2>Новый заказ от ${orderDetails.firstName} ${orderDetails.lastName}</h2>
+        <p><strong>Контактные данные:</strong></p>
+        <ul>
+          <li>Телефон: ${orderDetails.phone}</li>
+          <li>Email: ${orderDetails.email}</li>
+          <li>Адрес доставки: ${orderDetails.deliveryAddress}</li>
+          <li>Дата/время: ${orderDetails.deliveryDate} в ${orderDetails.deliveryTime}</li>
+          ${orderDetails.comment ? `<li>Комментарий: ${orderDetails.comment}</li>` : ''}
+        </ul>
+        
+        <h3>Детали заказа:</h3>
+        <table border="1" cellpadding="5" cellspacing="0" style="width: 100%; border-collapse: collapse;">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Название</th>
+              <th>Кол-во</th>
+              <th>Цена</th>
+              <th>Сумма</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${orderDetails.orders.map((order, i) => `
+              <tr>
+                <td>${i+1}</td>
+                <td>${order.name}</td>
+                <td>${order.quantity}</td>
+                <td>${formatMoney(order.price)}</td>
+                <td>${formatMoney(order.price * order.quantity)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="4" style="text-align: right;"><strong>Итого:</strong></td>
+              <td><strong>${formatMoney(orderDetails.totalAmount)}</strong></td>
+            </tr>
+            <tr>
+              <td colspan="5">Статус оплаты: <strong>${paymentStatus}</strong></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    `;
+
+    // 3. Отправка письма
+    const mailOptions = {
+      from: '"Поминки-Доставка" <orders@tyteda.ru>', // Как DEFAULT_FROM_EMAIL
+      to: "orders@tyteda.ru",// Скрытая копия (при необходимости)
+      subject: `Новый заказ №${orderDetails.id || ''} от ${orderDetails.firstName} ${orderDetails.lastName}`,
+      text: textContent,
+      html: htmlContent,
+      // Можно добавить вложения при необходимости:
+      // attachments: [{
+      //   filename: 'order.pdf',
+      //   content: pdfBuffer
+      // }]
+    };
+
+    const info = await transporter.sendMail(mailOptions);
+    console.log("Письмо успешно отправлено:", {
+      messageId: info.messageId,
+      accepted: info.accepted,
+      rejected: info.rejected
     });
 
-    console.log("Письмо успешно отправлено, ID:", info.messageId);
     return true;
   } catch (error) {
     console.error("Ошибка отправки письма:", {
-      error: error.message,
-      stack: error.stack,
-      response: error.response
+      error: {
+        name: error.name,
+        message: error.message,
+        code: error.code,
+        stack: error.stack
+      },
+      lastSMTPResponse: error.response,
+      smtpConfig: {
+        ...smtpConfig,
+        auth: { ...smtpConfig.auth, pass: '***' } // Маскируем пароль в логах
+      }
     });
-    throw error;
+    throw new Error(`Не удалось отправить письмо: ${error.message}`);
   }
 };
 
