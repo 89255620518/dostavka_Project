@@ -34,7 +34,6 @@ const Header = () => {
             setAccessToken(token);
             setUser(userData);
 
-            // Загружаем корзину только если пользователь авторизован
             if (token) {
                 const fetchCart = async () => {
                     try {
@@ -49,8 +48,6 @@ const Header = () => {
             }
         }
     }, []);
-
-    // Обновление счетчика корзины
     useEffect(() => {
         const fetchData = async () => {
             if (accessToken) {
