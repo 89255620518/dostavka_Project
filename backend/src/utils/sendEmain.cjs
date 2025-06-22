@@ -15,10 +15,15 @@ const sendEmail = async (orderDetails) => {
         rejectUnauthorized: false // На случай проблем с сертификатом
       },
       connectionTimeout: 10000, // 10 секунд таймаут
-      socketTimeout: 10000
+      socketTimeout: 10000,
+      logger: true, // Добавьте логирование
+      debug: true
     });
 
+    console.log("SMTP User:", process.env.SMTP_USER); // Добавьте перед созданием транспорта
+    console.log("SMTP Pass:", process.env.SMTP_PASS ? "***" : "не установлен");
     // 2. Проверка соединения с SMTP сервером
+    
     try {
       await transporter.verify();
       console.log("SMTP connection verified");
