@@ -1,4 +1,4 @@
-import o from '../components/Footer/Oplata.module.scss';
+import o from '../components/Footer/OplataPr.module.scss';
 import Image from 'next/image';
 import carta from '../components/Footer/image/oplataBK.jpg';
 import visa from '../components/Footer/image/visa.jpg';

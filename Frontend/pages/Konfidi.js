@@ -1,5 +1,5 @@
 
-import o from '../components/Footer/Oplata.module.scss'
+import o from '../components/Footer/Konfidi.module.scss'
 import Footer from '../components/Footer/Footer'
 import Header from '../components/Header/Header'
 import Head from 'next/head'
