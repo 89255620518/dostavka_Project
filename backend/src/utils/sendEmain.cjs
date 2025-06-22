@@ -5,8 +5,8 @@ const sendEmail = async (orderDetails) => {
     // 1. Настройка транспорта с явными параметрами
     const transporter = nodemailer.createTransport({
       host: "server61.hosting.reg.ru",
-      port: 465,
-      secure: true,
+      port: 587,
+      secure: false,
       auth: {
         user: "orders@tyteda.ru",  // Прямое указание логина
         pass: "jM9iU6nF9icM8tX0"   // Прямое указание пароля
