@@ -29,9 +29,9 @@ const sendEmail = async (orderDetails) => {
 
     // 3. Формирование содержимого письма
     const paymentStatus = orderDetails.status === 'paid' ? 'Оплачен' : 'Не оплачен';
-    const paymentDetails = orderDetails.status === 'paid' 
-      ? ` (ID платежа: ${orderDetails.paykeeperId}, Дата оплаты: ${orderDetails.paidAt})` 
-      : '';
+    // const paymentDetails = orderDetails.status === 'paid' 
+    //   ? ` (ID платежа: ${orderDetails.paykeeperId}, Дата оплаты: ${orderDetails.paidAt})` 
+    //   : '';
 
     // const emailText = `
     //   Заказ на доставку от ${orderDetails.firstName} ${orderDetails.lastName}
@@ -73,7 +73,7 @@ const sendEmail = async (orderDetails) => {
     });
     
     emailText += `Общая сумма: ${orderDetails.totalAmount} руб.\n`;
-    emailText += `Статус оплаты: ${paymentStatus}${paymentDetails}`;
+    emailText += `Статус оплаты: ${paymentStatus}`;
 
     // 4. Отправка письма
     const info = await transporter.sendMail({
