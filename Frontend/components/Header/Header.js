@@ -14,14 +14,11 @@ import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
 import Link from "next/link";
 import { useRouter } from 'next/router';
 import { useAppDispatch, useAppSelector } from "../../redux/hooks.ts";
-import { setCounter } from './headerSlice';
 import styles from './style.module.css';
 import appService from '../../api/apiNode.js';
 
 const Header = () => {
-    const dispatch = useAppDispatch();
     const [menu, setMenu] = useState(false);
-    const cartItems = useAppSelector(state => state.cart.cartItems);
     const router = useRouter();
     const [accessToken, setAccessToken] = useState(null);
     const [user, setUser] = useState(null);
@@ -48,15 +45,6 @@ const Header = () => {
             }
         }
     }, []);
-    useEffect(() => {
-        const fetchData = async () => {
-            if (accessToken) {
-                await loadCart();
-            }
-        };
-
-        fetchData();
-    }, [loadCart]);
 
     const loadCart = useCallback(async () => {
         try {
@@ -66,6 +54,16 @@ const Header = () => {
         console.error("Ошибка загрузки корзины:", error);
         }
     }, []);
+    
+    useEffect(() => {
+        const fetchData = async () => {
+            if (accessToken) {
+                await loadCart();
+            }
+        };
+
+        fetchData();
+    }, [loadCart]);
 
     // Обновляем корзину при изменении (например, после добавления товара)
     const updateCartCount = (newCount) => {
