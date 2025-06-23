@@ -31,6 +31,16 @@ function Categories() {
     severity: "success"
   });
 
+   const handleError = useCallback((error, defaultMessage) => {
+    const errorMessage = error.message || defaultMessage;
+    setError(errorMessage);
+    showSnackbar(errorMessage, "error");
+
+    if (error.response?.status === 401) {
+      setTimeout(() => router.push('/login'), 2000);
+    }
+  }, [router]);
+
   // Загрузка категорий
   useEffect(() => {
     const loadCategories = async () => {
@@ -49,15 +59,6 @@ function Categories() {
     loadCategories();
   }, [handleError]);
 
-  const handleError = useCallback((error, defaultMessage) => {
-    const errorMessage = error.message || defaultMessage;
-    setError(errorMessage);
-    showSnackbar(errorMessage, "error");
-
-    if (error.response?.status === 401) {
-      setTimeout(() => router.push('/login'), 2000);
-    }
-  }, [router]);
 
   const showSnackbar = (message, severity = "success") => {
     setSnackbar({ open: true, message, severity });
