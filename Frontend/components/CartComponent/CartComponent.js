@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback  } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   Container,
   Box,
@@ -161,22 +161,6 @@ const CartComponent = () => {
     fetchCart();
   }, []);
 
-  // const pointInPolygon = (point, polygon) => {
-  //   const x = point[0], y = point[1];
-  //   let inside = false;
-
-  //   for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
-  //     const xi = polygon[i][0], yi = polygon[i][1];
-  //     const xj = polygon[j][0], yj = polygon[j][1];
-
-  //     const intersect = ((yi > y) !== (yj > y))
-  //       && (x < (xj - xi) * (y - yi) / (yj - yi) + xi);
-
-  //     if (intersect) inside = !inside;
-  //   }
-
-  //   return inside;
-  // };
   const pointInPolygon = useCallback((point, polygon) => {
     const x = point[0], y = point[1];
     let inside = false;
@@ -194,25 +178,6 @@ const CartComponent = () => {
     return inside;
   }, []);
 
-  // const geocodeAddress = async (address) => {
-  //   try {
-  //     const response = await fetch(
-  //       `https://geocode-maps.yandex.ru/1.x/?apikey=ce7ec650-69be-44c4-a85c-dc5f2f77f147&format=json&geocode=${encodeURIComponent(address)}`
-  //     );
-
-  //     const data = await response.json();
-  //     const pos = data.response.GeoObjectCollection.featureMember[0]?.GeoObject.Point.pos;
-
-  //     if (pos) {
-  //       return pos.split(' ').map(Number).reverse();
-  //     }
-
-  //     return null;
-  //   } catch (error) {
-  //     console.error('Geocoding error:', error);
-  //     return null;
-  //   }
-  // };
   const geocodeAddress = useCallback(async (address) => {
     try {
       const response = await fetch(
@@ -227,39 +192,6 @@ const CartComponent = () => {
     }
   }, []);
 
-  // const determineDeliveryZone = async () => {
-  //   if (!address.city || !address.street || !address.building) {
-  //     setDeliveryZone(null);
-  //     return;
-  //   }
-
-  //   const fullAddress = `${address.city}, ${address.street}, ${address.building}`;
-  //   const coordinates = await geocodeAddress(fullAddress);
-
-  //   if (!coordinates) {
-  //     setError(true);
-  //     setErrorMessage('Не удалось определить координаты адреса');
-  //     setDeliveryZone(null);
-  //     setAddressValidated(false);
-  //     return;
-  //   }
-
-  //   for (const zone of deliveryZones) {
-  //     for (const polygon of zone.coordinates) {
-  //       if (pointInPolygon(coordinates, polygon)) {
-  //         setDeliveryZone(zone);
-  //         setError(false);
-  //         setAddressValidated(true);
-  //         return;
-  //       }
-  //     }
-  //   }
-
-  //   setError(true);
-  //   setErrorMessage('Адрес находится вне зоны доставки');
-  //   setDeliveryZone(null);
-  //   setAddressValidated(false);
-  // };
   const determineDeliveryZone = useCallback(async () => {
     if (!address.city || !address.street || !address.building) {
       setDeliveryZone(null);
@@ -302,7 +234,7 @@ const CartComponent = () => {
     }, 1000);
 
     return () => clearTimeout(timer);
-  }, [address.city, address.street, address.building, determineDeliveryZone ]);
+  }, [address.city, address.street, address.building, determineDeliveryZone]);
 
   const handleAddressChange = (field) => (e) => {
     setAddress({ ...address, [field]: e.target.value });
@@ -340,6 +272,7 @@ const CartComponent = () => {
     if (!newValue) return;
 
     let deliveryTime = new Date(newValue);
+
 
     // Устанавливаем время в пределах 12:00-23:00
     if (deliveryTime.getHours() < 12) {
@@ -408,6 +341,7 @@ const CartComponent = () => {
     }
 
     try {
+      
       const orderData = {
         cart: cart.items.map((item) => ({
           productId: item.product.id,
@@ -459,12 +393,14 @@ const CartComponent = () => {
   };
 
   const formatDeliveryDate = (date) => {
+    if (!date) return "";
+
     if (isToday(date)) {
-      return `Сегодня, ${format(date, 'HH:mm')}`;
+      return `Сегодня, ${format(date, 'dd.MM.yyyy HH:mm:ss', { locale: ru })}`;
     } else if (isTomorrow(date)) {
-      return `Завтра, ${format(date, 'HH:mm')}`;
+      return `Завтра, ${format(date, 'dd.MM.yyyy HH:mm:ss', { locale: ru })}`;
     } else {
-      return format(date, 'EEEE, d MMMM, HH:mm', { locale: ru });
+      return format(date, 'dd.MM.yyyy HH:mm:ss', { locale: ru });
     }
   };
 
@@ -616,44 +552,13 @@ const CartComponent = () => {
               />
             ))}
 
-            {/* <LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={ru}>
-              <DateTimePicker
-                label="Дата и время доставки"
-                value={deliveryDate}
-                onChange={handleDateChange}
-                minDateTime={isToday(deliveryDate) ? addMinutes(new Date(), deliveryZone?.minDeliveryMinutes || 60) : undefined}
-                minutesStep={1}
-                shouldDisableTime={(timeValue, clockType) => clockType === 'hours' && (timeValue < 12 || timeValue > 23)}
-                renderInput={(params) => (
-                  <TextField
-                    {...params}
-                    fullWidth
-                    sx={{
-                      '& .MuiInputLabel-root': { color: '#b0bec5' },
-                      '& .MuiOutlinedInput-root': {
-                        '& fieldset': { borderColor: '#424242' },
-                        '&:hover fieldset': { borderColor: '#616161' },
-                        '&.Mui-focused fieldset': { borderColor: '#90caf9' }
-                      },
-                      '& .MuiInputBase-input': { color: '#ffffff' },
-                      '& .MuiFormHelperText-root': { color: '#b0bec5' }
-                    }}
-                    helperText={
-                      deliveryZone
-                        ? isToday(deliveryDate)
-                          ? `Доставка с 12:00 до 23:00. Минимальное время для вашей зоны: через ${deliveryZone.minDeliveryMinutes} минут`
-                          : 'Доставка доступна с 12:00 до 23:00'
-                        : "Сначала укажите адрес доставки"
-                    }
-                  />
-                )}
-              />
-            </LocalizationProvider> */}
             <LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={ru}>
               <DateTimePicker
                 label="Дата и время доставки"
                 value={deliveryDate}
                 onChange={handleDateChange}
+                inputFormat="dd.MM.yyyy HH:mm:ss" // Новый формат
+                mask="__.__.____ __:__:__" // Маска для ввода
                 minDateTime={isToday(deliveryDate) ? addMinutes(new Date(), deliveryZone?.minDeliveryMinutes || 60) : undefined}
                 minutesStep={1}
                 shouldDisableTime={(timeValue, clockType) => clockType === 'hours' && (timeValue < 12 || timeValue > 23)}
@@ -664,7 +569,7 @@ const CartComponent = () => {
                     InputProps={{
                       ...params.InputProps,
                       endAdornment: (
-                        <IconButton sx={{ color: '#ffffff' }}> {/* Белый цвет иконки */}
+                        <IconButton sx={{ color: '#ffffff' }}>
                           {params.InputProps?.endAdornment}
                         </IconButton>
                       )
